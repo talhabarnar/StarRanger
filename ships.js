@@ -13,7 +13,17 @@ function hullFinish(x,y,z,m,type,wear=0){if(m.emissive||m===materials.darkglass)
 function model(type,levels={}){
  const tris=[];
  const tri=(a,b,c,m,n=null)=>tris.push({a,b,c,m:materials[m],n});
- function bevel(p,z,h,m,edge="graphite",inset=.15){let cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length;let lower=p.map(([x,y])=>[x,y,z]),top=p.map(([x,y])=>[mix(x,cx,inset),mix(y,cy,inset),z+h]);for(let i=0;i<p.length;i++){let k=(i+1)%p.length;tri(lower[i],lower[k],top[k],edge);tri(lower[i],top[k],top[i],edge);tri([cx,cy,z+h+.32],top[i],top[k],m)}}
+ function bevel(p,z,h,m,edge="graphite",inset=.15){
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),w=Math.max(...xs)-Math.min(...xs),l=Math.max(...ys)-Math.min(...ys),rounded=Math.min(w,l)>3.2&&Math.max(w,l)>5.5;
+  if(!rounded){const cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length,lower=p.map(([x,y])=>[x,y,z]),top=p.map(([x,y])=>[mix(x,cx,inset),mix(y,cy,inset),z+h]);for(let i=0;i<p.length;i++){const k=(i+1)%p.length;tri(lower[i],lower[k],top[k],edge);tri(lower[i],top[k],top[i],edge);tri([cx,cy,z+h+.15],top[i],top[k],m)}return}
+  const cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length,q=[];
+  for(let i=0;i<p.length;i++){const a=p[(i+p.length-1)%p.length],b=p[i],c=p[(i+1)%p.length],t=.23;const u=[mix(b[0],a[0],t),mix(b[1],a[1],t)],v=[mix(b[0],c[0],t),mix(b[1],c[1],t)];for(let j=0;j<=3;j++){const k=j/3,r=1-k;q.push([r*r*u[0]+2*r*k*b[0]+k*k*v[0],r*r*u[1]+2*r*k*b[1]+k*k*v[1]])}}
+  const area=q.reduce((a,v,i)=>{const k=q[(i+1)%q.length];return a+v[0]*k[1]-v[1]*k[0]},0),sign=area>=0?1:-1,unit=(v)=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
+  const sides=q.map((v,i)=>{const a=q[(i+q.length-1)%q.length],b=q[(i+1)%q.length];return unit([(b[1]-a[1])*sign,(a[0]-b[0])*sign,0])});
+  const rings=[{s:.035,h:0,n:.15},{s:0,h:.22,n:.0},{s:inset*.52,h:.76,n:.62},{s:inset,h:1,n:1.8}].map(r=>({v:q.map(([x,y])=>[mix(x,cx,r.s),mix(y,cy,r.s),z+h*r.h]),n:sides.map(n=>unit([n[0],n[1],r.n]))}));
+  for(let j=0;j<rings.length-1;j++)for(let i=0;i<q.length;i++){const k=(i+1)%q.length,a=rings[j],b=rings[j+1],mat=j===0?edge:j===1?edge:m;tri(a.v[i],a.v[k],b.v[k],mat,[a.n[i],a.n[k],b.n[k]]);tri(a.v[i],b.v[k],b.v[i],mat,[a.n[i],b.n[k],b.n[i]])}
+  const top=rings[rings.length-1],center=[cx,cy,z+h+Math.min(.45,h*.18)];for(let i=0;i<q.length;i++){const k=(i+1)%q.length;tri(center,top.v[i],top.v[k],m,[[0,0,1],unit([sides[i][0]*.25,sides[i][1]*.25,1]),unit([sides[k][0]*.25,sides[k][1]*.25,1])])}
+ }
  function sides(p,z,h,m,e,inset){for(let s of [-1,1])bevel(p.map(([x,y])=>[s*x,y]),z,h,m,e,inset)}
  function rect(x,y,w,h,z,d,m,e=m){bevel([[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],z,d,m,e,.16)}
  function dome(x,y,rx,ry,z,h,m,edge){const n=24,steps=4,rings=[],normals=[];for(let j=0;j<=steps;j++){const a=j*Math.PI/(2*steps),r=Math.cos(a),height=z+h*Math.sin(a);rings.push(Array.from({length:n},(_,i)=>{const ang=i*Math.PI*2/n;return [x+rx*r*Math.cos(ang),y+ry*r*Math.sin(ang),height]}));normals.push(Array.from({length:n},(_,i)=>{const ang=i*Math.PI*2/n,v=[r*Math.cos(ang)/rx,r*Math.sin(ang)/ry,Math.sin(a)/Math.max(.1,h)],l=Math.hypot(...v)||1;return v.map(q=>q/l)}))}for(let j=0;j<steps;j++)for(let i=0;i<n;i++){const k=(i+1)%n,mat=j===0?edge:m;tri(rings[j][i],rings[j][k],rings[j+1][k],mat,[normals[j][i],normals[j][k],normals[j+1][k]]);if(j<steps-1)tri(rings[j][i],rings[j+1][k],rings[j+1][i],mat,[normals[j][i],normals[j+1][k],normals[j+1][i]])}}
@@ -182,7 +192,8 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
  for(let y=radius;y<size-radius;y++)for(let x=radius;x<size-radius;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0;for(const off of [-radius,radius,-radius*size,radius*size]){const other=depth[i+off];if(other>-1e8){occlusion+=clamp((other-z-0.25)/2.6);edgeLight+=clamp((z-other-.36)/2.4)}else edgeLight+=.45}const shadow=1-.13*Math.min(2.8,occlusion),highlight=Math.min(22,edgeLight*8);for(let c=0;c<3;c++)data[j+c]=data[j+c]*shadow+highlight*(c===2?1:.82)}
  return data;
 }
-function spriteCanvas(doc,type,bank=0,levels={},wear=0){const s=320,cv=doc.createElement("canvas");cv.width=cv.height=s;const ctx=cv.getContext("2d"),im=ctx.createImageData(s,s);im.data.set(renderShip(type,s,bank,levels,{wear}));ctx.putImageData(im,0,0);return cv}
-const api={renderShip,spriteCanvas,model,profile};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyShips=api;
+function renderAA(type,size=256,bank=0,levels={},view={}){const hi=renderShip(type,size*2,bank,levels,view),out=new Uint8ClampedArray(size*size*4),stride=size*2*4;for(let y=0;y<size;y++)for(let x=0;x<size;x++){let i=y*2*stride+x*8,offs=[i,i+4,i+stride,i+stride+4],a=0,r=0,g=0,b=0;for(const j of offs){const w=hi[j+3]/255;a+=w;r+=hi[j]*w;g+=hi[j+1]*w;b+=hi[j+2]*w}const v=(y*size+x)*4;if(a>0){out[v]=r/a;out[v+1]=g/a;out[v+2]=b/a;out[v+3]=a*255/4}}return out}
+function spriteCanvas(doc,type,bank=0,levels={},wear=0){const s=256,cv=doc.createElement("canvas");cv.width=cv.height=s;const ctx=cv.getContext("2d"),im=ctx.createImageData(s,s);im.data.set(renderAA(type,s,bank,levels,{wear}));ctx.putImageData(im,0,0);return cv}
+const api={renderShip,renderAA,spriteCanvas,model,profile};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyShips=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
 

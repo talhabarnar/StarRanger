@@ -83,3 +83,6 @@ Smooth interpolated surface normals across rounded domes, 24-segment curved mesh
 
 ### Version 0.14.0 - Battle Scars
 Model-space armor panels, subtle seams, edge abrasion, enemy livery bands and layered battle-worn scorch marks. Damaged multi-hit enemies show two wear tiers and smoke trails without changing hitboxes or damage rules. Toggle battle-worn hulls in the hangar. Sprite cache remains bounded.
+
+### Version 0.15.0 - Smooth Hulls
+Rounded Bezier hull corners and layered smooth-normal bevels replace angular armor blocks. Real alpha-aware 2x supersampling removes staircase edges on cached game sprites and 384x384 fleet thumbnails (previously 128x128). Hangar uses the same antialiased renderer at 768px output.
