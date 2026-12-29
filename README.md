@@ -1,0 +1,50 @@
+# StarRanger
+
+**Save your galaxy. Bring peace again.**
+
+An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. All game graphics are drawn with original Canvas vector shapes. No external assets, ROMs, dependencies, or copied game code. Original procedural Web Audio effects are generated at play time.
+
+## Story
+
+In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip and sells it indiscriminately. Fleets proliferate, the chip-controlled ships go rogue, and his empire collapses. Pilot the last resistance fighter and restore peace to five core sectors and explore the endless frontier. All characters and events are fictional, satirical inventions.
+
+## Play
+
+Open `index.html` directly in a modern browser. No build or installation required. The game also works as a static GitHub Pages site.
+
+- Left / Right or A / D: move
+- Space: shoot (hold to fire)
+- P / Escape: pause
+- SOUND ON/OFF: toggle sound effects (saved locally)
+- Touch buttons: movement and fire
+- Three starting lives, endless procedural sectors, dive kills award double points, local best score.
+
+## Development
+
+`game.js` contains dependency-free game logic and rendering. `style.css` controls responsive layout; `index.html` is the entry point.
+
+Run logic tests with `node tests.js`.
+
+Version 0.2.0 (Neon Frontier): shaded original spacecraft silhouettes, animated engine exhaust, sector-specific planetary backdrops, laser trails, explosion shockwaves and nine distinct procedural sound cues. Sound begins after a user gesture. No downloaded audio files. Core game mechanics remain unchanged.
+
+Original project; no affiliation with any existing arcade game or company.
+
+### Version 0.3.0 — Deep Orbit
+- 1440 x 1640 canvas backing buffer with unchanged 720 x 820 logical game coordinates.
+- Five deterministic procedural nebula and shaded planet textures with atmospheric limb light, terrain and rings.
+- Four original cached high-resolution spacecraft sprites with subdivided armor panels, illuminated cockpits and engine effects. Enemy and player hitboxes are unchanged.
+- Improved plasma bolts, dive afterimages, shield and explosion flash, sector progress indicator.
+
+### Version 0.4.0 — Alloy Fleet
+Four actual layered triangle-mesh spacecraft with depth-tested software rendering, beveled metal, panel seams, emissive accents and 320x320 cached transparent sprites. Laser and explosion effects now have additional blue, violet and warm-gold color layers, plus two extra subtle synthesized sound layers. Gameplay and hitboxes unchanged.
+
+### Version 0.5.0 — Endless Frontier
+- Five core story sectors segue into an unlimited survival run; every level has a new map seed, procedurally varied palette, planet placement and nebula, and one of six enemy formations.
+- Choose 1 of 3 randomized upgrade cards between levels (keyboard 1/2/3 or touch): damage, rapid fire, movement, extra beams, rechargeable sector shields, extra hull reserves, score bonus, supply cache. Damage and bounty/supply levels remain uncapped; movement, fire, spread, shield and hull have balance caps. All upgrade levels reset at a new run; best score and best wave persist locally.
+- Endless difficulty progression: enemy armor increases, enemy speed/shot rate and dive duration are bounded to maintain valid movement beyond level 100. No victory cutoff; the player chooses when to end the run.
+
+### Version 0.5.1
+Renamed the game to StarRanger. All gameplay, progression and saved local score keys remain compatible.
+
+### Version 0.6.0 — Vector Storm
+Real mesh banking poses cached at -24, -12, 0, 12, 24 degrees. Player steering and enemy diving drive the bank independently of collision geometry; layered exhaust, muzzle flashes and enemy impact glints add clearer motion and feedback. Simulation, 500th-wave stress and five-pose renderer tests pass.
