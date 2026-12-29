@@ -14,13 +14,13 @@ function noise(x,y,s){const i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*
 function cloud(x,y,s){return .54*noise(x,y,s)+.25*noise(x*2.12,y*2.12,s+17)+.14*noise(x*4.31,y*4.31,s+31)+.07*noise(x*9.2,y*9.2,s+47)}
 function makeSpace(w,h,sector,mapSeed=0){
  const seed=(421+Math.imul(sector,97)+mapSeed)>>>0,theme=themes[mapSeed?Math.floor(hash(seed,9,31)*themes.length)%themes.length:(sector-1)%themes.length],p={...theme};if(mapSeed){p.x=.08+hash(seed,1,17)*.84;p.y=.15+hash(seed,2,17)*.62;p.r=.14+hash(seed,3,17)*.13;p.tilt=-.7+hash(seed,4,17)*1.4;p.rings=hash(seed,5,17)>.42;p.gas=theme.gas.map((x,i)=>Math.round(x*(.75+.5*hash(seed,6+i,17))));p.accent=theme.accent.map((x,i)=>Math.round(x*(.70+.55*hash(seed,10+i,17))))}const pixels=new Uint8ClampedArray(w*h*4), aspect=w/h;
- const ringCos=Math.cos(p.tilt),ringSin=Math.sin(p.tilt),pr=p.r*w;
+ const ringCos=Math.cos(p.tilt),ringSin=Math.sin(p.tilt),pr=p.r*w; const worldClass=mapSeed?Math.floor(hash(seed,41,71)*4):((sector-1)%4), moonX=(p.x<.5?.68:.29)+hash(seed,50,1)*.08,moonY=.12+hash(seed,51,1)*.7,moonR=w*(.028+hash(seed,52,1)*.034);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const u=x/w,v=y/h,k=4*(y*w+x);
    const band=(v-.22-.62*u)+.075*Math.sin(u*TAU*1.25);
    const n=cloud(5.3*u,5.3*v,seed),warp=cloud(3*u+2*n,4*v,seed+99);
    const filament=clamp((warp-.36)*2.25)*Math.exp(-band*band*4.9),dust=clamp((n-.37)*2.5)*Math.exp(-band*band*15);
-   let red=4+filament*p.gas[0]*.55+dust*p.accent[0]*.29,green=7+filament*p.gas[1]*.55+dust*p.accent[1]*.29,blue=18+filament*p.gas[2]*.6+dust*p.accent[2]*.32;
+   const ridge=Math.pow(clamp(1-Math.abs(warp-.52)*5),3)*Math.exp(-band*band*10), vein=cloud(u*17+warp*3,v*19,seed+211);const lane=1-.36*clamp((vein-.46)*3);let red=(4+filament*p.gas[0]*.69+dust*p.accent[0]*.36+ridge*p.accent[0]*.22)*lane,green=(7+filament*p.gas[1]*.69+dust*p.accent[1]*.36+ridge*p.accent[1]*.22)*lane,blue=(18+filament*p.gas[2]*.73+dust*p.accent[2]*.40+ridge*p.accent[2]*.24)*lane;const mx=(x-moonX*w)/moonR,my=(y-moonY*h)/moonR,mr=mx*mx+my*my;if(mr<1){const mz=Math.sqrt(1-mr),ml=clamp(-.6*mx-.5*my+.65*mz),mottled=.5+.4*cloud(mx*5,my*5,seed+317);red=mix(red,145*mottled*ml,.85);green=mix(green,165*mottled*ml,.85);blue=mix(blue,192*mottled*ml,.85)}
    const dx=(x-p.x*w)/pr,dy=(y-p.y*h)/pr,rr=dx*dx+dy*dy, radius=Math.sqrt(rr);
    const ringX=dx*ringCos+dy*ringSin,ringY=-dx*ringSin+dy*ringCos,ringR=Math.hypot(ringX,ringY/.30);
    const ring= p.rings&&ringR>1.15&&ringR<1.78? (.15+.35*noise(ringR*34,sector,seed))*Math.sin(Math.PI*clamp((ringR-1.15)/.63)) : 0;
@@ -29,14 +29,14 @@ function makeSpace(w,h,sector,mapSeed=0){
      const z=Math.sqrt(1-rr),lit=clamp(-.67*dx-.49*dy+.56*z);
      const surface=cloud((dx+1)*3.8,(dy+1)*4.1,seed+61);
      const stripes=.5+.5*Math.sin(dy*32+surface*5+dx*1.5);
-     const terrain=p.rings?.65*stripes+.35*surface:surface;
+     const detail=cloud(dx*13+surface*2,dy*13,seed+83), cloudBands=.5+.5*Math.sin(dy*48+surface*6+dx*1.9);const terrain=worldClass===0?.56*stripes+.27*surface+.17*cloudBands:worldClass===1?.65*surface+.35*detail:worldClass===2?.55*surface+.45*cloudBands:.48*surface+.52*detail;
      const spec=Math.pow(clamp(-.40*dx-.31*dy+.86*z),24)*.17;
      const limb=Math.pow(1-z,3.4)*lit*.65;
      const shade=.10+.88*Math.pow(lit,.85);
      const material=.53+.69*terrain;
      red=p.world[0]*material*shade+p.light[0]*(limb+spec);
      green=p.world[1]*material*shade+p.light[1]*(limb+spec);
-     blue=p.world[2]*material*shade+p.light[2]*(limb+spec);
+     blue=p.world[2]*material*shade+p.light[2]*(limb+spec);if(worldClass===2){let frost=clamp((terrain-.45)*2.5)*shade;red+=frost*34;green+=frost*47;blue+=frost*63}if(worldClass===3){let lava=Math.pow(clamp(1-Math.abs(detail-.49)*16),4)*shade;red+=lava*100;green+=lava*32;blue+=lava*8}
    }else if(radius<1.12){
      const glow=Math.exp(-(radius-1)*43)*clamp(-dx*.45-dy*.4+.32)*.50;
      red+=p.light[0]*glow;green+=p.light[1]*glow;blue+=p.light[2]*glow;

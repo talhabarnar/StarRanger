@@ -48,3 +48,6 @@ Renamed the game to StarRanger. All gameplay, progression and saved local score 
 
 ### Version 0.6.0 — Vector Storm
 Real mesh banking poses cached at -24, -12, 0, 12, 24 degrees. Player steering and enemy diving drive the bank independently of collision geometry; layered exhaust, muzzle flashes and enemy impact glints add clearer motion and feedback. Simulation, 500th-wave stress and five-pose renderer tests pass.
+
+### Version 0.7.0 - Nebula Forge
+Four procedural planetary surface styles, secondary moons, richer nebula filaments and dust shadows. Additional original mesh armor and emissive details across all four ships, star trails and capped spinning metallic explosion debris. Original mechanics retained.
