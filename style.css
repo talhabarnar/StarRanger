@@ -19,3 +19,5 @@ canvas{width:auto;max-width:100%;height:auto;max-height:75vh;aspect-ratio:720/82
 
 /* Smooth Hulls: preserve antialiased texture sampling, including at browser zoom. */
 #game,.fleet-grid canvas{image-rendering:auto}.fleet-grid canvas{max-width:116px}
+
+#quality{padding:9px 10px;font-size:10px;white-space:nowrap;border-color:#375b76;color:#b9dbfa;background:#12263c}@media(max-width:420px){#quality{font-size:8px;padding:8px 5px}}
