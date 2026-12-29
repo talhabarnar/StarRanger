@@ -64,3 +64,5 @@ ae("quality").onclick();assert.equal(ae("game").width,1440);ae("quality").onclic
 at.g.levels.speed=2;at.refreshPlayerProfile();assert.equal(meshCalls,5);for(let b=-24;b<=24;b+=6)at.drawSprite(0,true,b,0,0,0,0,86);assert.equal(meshCalls,5);
 for(const [f,w,h] of [["fleet-atlas.png",3072,3840],["fleet-dossier.png",2048,512]]){const p=fs.readFileSync(f);assert.equal(p.readUInt32BE(16),w);assert.equal(p.readUInt32BE(20),h)}
 console.log("PASS: 171 distinct atlas cells, 240 active slow frames with zero stock mesh renders, adaptive resolution, all quality modes and five prepared upgrade poses.");
+
+const cinematic=require("./graphics.js");assert.deepEqual(Object.keys(cinematic.cinematicAssets),["blackhole","lava","fog"]);for(const id of Object.keys(cinematic.cinematicAssets)){const asset=cinematic.cinematicAssets[id].split("?")[0],bytes=fs.readFileSync(asset);assert.equal(bytes.toString("ascii",0,4),"RIFF");assert.equal(bytes.toString("ascii",8,12),"WEBP");assert(bytes.length>5000&&bytes.length<800000)}assert.equal(cinematic.drawCinema({},100,100,"ice"),false);console.log("PASS: three local optimized cinematic scene textures and unaffected other worlds.");

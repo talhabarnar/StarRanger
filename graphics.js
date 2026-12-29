@@ -83,5 +83,28 @@ function makeSpace(w,h,sector,mapSeed=0,selection="auto"){
  }return pixels
 }
 function backdropCanvas(doc,w,h,sector,mapSeed=0,selection="auto"){const cv=doc.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");const im=c.createImageData(w,h);im.data.set(makeSpace(w,h,sector,mapSeed,selection));c.putImageData(im,0,0);return cv}
-const api={makeSpace,backdropCanvas,themes,themeFor,shadowFor};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyGraphics=api;
+const cinematicAssets=Object.freeze({blackhole:"cinema/blackhole.webp?v=29",lava:"cinema/lava.webp?v=29",fog:"cinema/fog.webp?v=29"});
+const scenes=new Map();
+function loadCinema(id,onReady){
+ if(!cinematicAssets[id]||typeof root.Image!=="function")return null;
+ let item=scenes.get(id);
+ if(!item){const img=new root.Image();item={img,ready:false,failed:false,callbacks:[]};scenes.set(id,item);
+ img.onload=()=>{item.ready=img.naturalWidth>0||img.width>0;for(const cb of item.callbacks.splice(0))cb(item.ready)};
+ img.onerror=()=>{item.failed=true;for(const cb of item.callbacks.splice(0))cb(false)};
+ img.src=cinematicAssets[id];
+ }
+ if(onReady){if(item.ready||item.failed)onReady(item.ready);else item.callbacks.push(onReady)}
+ return item;
+}
+function drawCinema(ctx,w,h,id,time=0){
+ const item=loadCinema(id);if(!item||!item.ready)return false;
+ const img=item.img,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
+ const zoom=Math.max(w/iw,h/ih)*(1.024+.011*Math.sin(time*.12));
+ const dw=iw*zoom,dh=ih*zoom,dx=(w-dw)/2+Math.sin(time*.15)*w*.005,dy=(h-dh)/2+Math.cos(time*.10)*h*.004;
+ ctx.drawImage(img,dx,dy,dw,dh);
+ // subtle exposure grade preserves sprite silhouettes and bright projectiles.
+ ctx.fillStyle=id==="blackhole"?"rgba(3,5,12,0.06)":id==="lava"?"rgba(8,4,9,0.08)":"rgba(5,14,20,0.09)";
+ ctx.fillRect(0,0,w,h);return true;
+}
+const api={makeSpace,backdropCanvas,themes,themeFor,shadowFor,cinematicAssets,loadCinema,drawCinema};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyGraphics=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
