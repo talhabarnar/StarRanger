@@ -83,7 +83,8 @@ function makeSpace(w,h,sector,mapSeed=0,selection="auto"){
  }return pixels
 }
 function backdropCanvas(doc,w,h,sector,mapSeed=0,selection="auto"){const cv=doc.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");const im=c.createImageData(w,h);im.data.set(makeSpace(w,h,sector,mapSeed,selection));c.putImageData(im,0,0);return cv}
-const cinematicAssets=Object.freeze({blackhole:"cinema/blackhole.webp?v=29",lava:"cinema/lava.webp?v=29",fog:"cinema/fog.webp?v=29"});
+const studioAssets=Object.freeze({lava:"studio/lava.webp?v=31",ice:"studio/ice.webp?v=31"});
+const cinematicAssets=Object.freeze({blackhole:"cinema/blackhole.webp?v=29",lava:studioAssets.lava,fog:"cinema/fog.webp?v=29",ice:studioAssets.ice});
 const scenes=new Map();
 function loadCinema(id,onReady){
  if(!cinematicAssets[id]||typeof root.Image!=="function")return null;
@@ -106,5 +107,5 @@ function drawCinema(ctx,w,h,id,time=0){
  ctx.fillStyle=id==="blackhole"?"rgba(3,5,12,0.06)":id==="lava"?"rgba(8,4,9,0.08)":"rgba(5,14,20,0.09)";
  ctx.fillRect(0,0,w,h);return true;
 }
-const api={makeSpace,backdropCanvas,themes,themeFor,shadowFor,cinematicAssets,loadCinema,drawCinema};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyGraphics=api;
+const api={makeSpace,backdropCanvas,themes,themeFor,shadowFor,cinematicAssets,studioAssets,loadCinema,drawCinema};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyGraphics=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
