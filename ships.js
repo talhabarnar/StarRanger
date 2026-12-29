@@ -3,10 +3,10 @@
 "use strict";
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
 const materials={
- silver:{rgb:[190,207,218],metal:.91}, titanium:{rgb:[112,136,154],metal:.84}, graphite:{rgb:[34,45,64],metal:.45}, ceramic:{rgb:[213,224,229],metal:.38}, darkglass:{rgb:[18,77,114],metal:.85}, black:{rgb:[23,30,41],metal:.3}, brass:{rgb:[159,112,68],metal:.95}, redtrim:{rgb:[193,56,48],metal:.6}, jade:{rgb:[45,162,126],metal:.7},
- copper:{rgb:[180,100,56],metal:.70}, gold:{rgb:[219,158,70],metal:.83}, cyan:{rgb:[57,171,188],metal:.54},
- violet:{rgb:[149,89,174],metal:.64}, ice:{rgb:[149,242,255],emissive:true}, amber:{rgb:[255,182,81],emissive:true},
- rose:{rgb:[255,106,189],emissive:true}, navy:{rgb:[25,65,96],metal:.92}, white:{rgb:[230,243,250],emissive:true}
+ silver:{rgb:[153,180,198],metal:.95}, titanium:{rgb:[80,110,137],metal:.88}, graphite:{rgb:[30,42,58],metal:.58}, ceramic:{rgb:[224,232,239],metal:.43}, darkglass:{rgb:[18,77,114],metal:.85}, black:{rgb:[23,30,41],metal:.3}, brass:{rgb:[159,112,68],metal:.95}, redtrim:{rgb:[193,56,48],metal:.6}, jade:{rgb:[25,128,111],metal:.76},
+ copper:{rgb:[151,67,33],metal:.82}, gold:{rgb:[219,158,70],metal:.83}, cyan:{rgb:[57,171,188],metal:.54},
+ violet:{rgb:[108,64,149],metal:.82}, ice:{rgb:[149,242,255],emissive:true}, amber:{rgb:[255,182,81],emissive:true},
+ rose:{rgb:[255,106,189],emissive:true}, navy:{rgb:[24,47,78],metal:.88}, white:{rgb:[230,243,250],emissive:true}
 };
 function profile(levels={}){const tier=(v,max)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));return {damage:tier(levels.damage,3),fire:tier(levels.fire,3),speed:tier(levels.speed,3),spread:tier(levels.spread,2),shield:tier(levels.shield,3),hull:tier(levels.hull,3)}}
 function hullFinish(x,y,z,m,type,wear=0){if(m.emissive||m===materials.darkglass)return {tone:1,add:0};const ax=Math.abs(x),metal=m.metal||0,fract=v=>v-Math.floor(v),hash=(a,b)=>((Math.imul(a,374761393)^Math.imul(b,668265263))>>>0)/4294967295;const rough=hash(Math.floor(x*8.1),Math.floor(y*8.1)),grain=Math.sin(y*20.4+x*.33)*.5+.5,panel=.5+.27*Math.sin(x*.24+y*.15)+.16*Math.cos(y*.31-x*.08),top=clamp((z-1)/6);let mod=1+(panel-.5)*(.065+.03*metal)*top,add=(rough-.5)*2.6+(grain-.5)*2.2*metal;const seam=Math.min(fract((ax+.32+Math.sin(y*.14)*.7)/7.2),1-fract((ax+.32+Math.sin(y*.14)*.7)/7.2));const cross=Math.min(fract((y+2.3+.035*ax*ax)/10.4),1-fract((y+2.3+.035*ax*ax)/10.4));if(ax>6&&top>.4&&m!==materials.black&&m!==materials.graphite){const line=Math.max(clamp(1-seam/.034),clamp(1-cross/.028)*.6);mod-=line*.23;add+=clamp(1-Math.abs(seam-.055)/.023)*5.6;const boltX=fract((ax+.7)/7.2)-.5,boltY=fract((y+1.9)/10.4)-.5;const rivet=Math.hypot(boltX*7.2,boltY*10.4);mod-=clamp(1-rivet/.27)*.20;add+=clamp(1-Math.abs(rivet-.29)/.13)*6*metal}const strip=fract((ax+y*.32+28)*.16);if(type!=="player"&&ax>15&&ax<28&&y>-6&&y<8&&m!==materials.navy&&m!==materials.black&&m!==materials.graphite&&strip>.64)mod*=.84;const edgeWear=clamp((ax-12)/18)*clamp((rough-.78)*5);add+=edgeWear*11*metal;if(wear>0){const d1=Math.hypot((x-14)*.83,(y-7)*1.22),d2=Math.hypot((x+17)*1.1,(y+5)*.85),scar=clamp(1-d1/8.4)+(wear>1?clamp(1-d2/9.2):0);mod*=1-clamp(scar)*(.45+wear*.09);add+=scar*rough*17;const scratches=fract(x*1.4+y*.31);if(scar>.12&&scratches>.91)add+=20*scar}return {tone:mod,add}}
@@ -41,175 +41,177 @@ function model(type,levels={}){
  function collar(x,y,rx,ry,z,tube,m){const n=40,k=10,rows=[],norms=[];for(let i=0;i<n;i++){const a=i*Math.PI*2/n,ca=Math.cos(a),sa=Math.sin(a);rows.push([]);norms.push([]);for(let j=0;j<k;j++){const b=j*Math.PI*2/k,cb=Math.cos(b),sb=Math.sin(b);rows[i].push([x+(rx+tube*cb)*ca,y+(ry+tube*cb)*sa,z+tube*sb]);const q=[cb*ca/rx,cb*sa/ry,sb/Math.min(rx,ry)],l=Math.hypot(...q)||1;norms[i].push(q.map(t=>t/l))}}for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a=(i+1)%n,b=(j+1)%k;tri(rows[i][j],rows[a][j],rows[a][b],m,[norms[i][j],norms[a][j],norms[a][b]]);tri(rows[i][j],rows[a][b],rows[i][b],m,[norms[i][j],norms[a][b],norms[i][b]])}}
  function intake(x,y,rx,ry,z,lit){dome(x,y,rx,ry,z,.7,"black","titanium");for(let i=-1;i<=1;i++)rect(x+i*rx*.43,y,rx*.16,ry*1.15,z+.8,.22,i===0?lit:"graphite")}
  function engine(x,y,rx,ry,z,m,lit){bevel(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return [x+rx*Math.cos(a),y+ry*Math.sin(a)]}),z,1.7,m,"graphite",.08);dome(x,y,rx*.67,ry*.62,z+1.75,.65,"black","titanium");dome(x,y,rx*.30,ry*.42,z+2.45,.52,lit,"navy");collar(x,y,rx*.73,ry*.68,z+1.96,.23,"titanium");collar(x,y,rx*.39,ry*.48,z+2.36,.14,m);for(let i=0;i<6;i++){let a=i*Math.PI/3;dome(x+rx*.78*Math.cos(a),y+ry*.74*Math.sin(a),.26,.26,z+2.08,.20,"silver","graphite")} for(const d of [-1,1])rect(x+d*rx*.75,y,rx*.18,ry*.6,z+1.9,.15,"silver")}
- const isPlayer=type==="player", alt=String(type).endsWith("-alt"),kind=isPlayer?-1:parseInt(type,10);
- const light=isPlayer||kind===0?"ice":kind===1?"amber":"rose";
- function hostileDetail(){if(isPlayer)return;const hue=kind===0?"ice":kind===1?"amber":"rose",metal=kind===0?"titanium":kind===1?"brass":"silver";for(const d of [-1,1]){const x=kind===0?9:kind===1?12:13,y=kind===0?7:kind===1?9:10;rect(d*x,y,1.3,3,kind===0?7:9,.2,hue);for(let k=0;k<3;k++)dome(d*(x+k*1.55),y-2+k*.52,.55,.55,kind===0?6.9:8.7,.25,metal,"graphite")}if(kind===2){rect(0,-17,1,4,14.2,.25,hue)}if(kind===1){rect(0,12,2.3,1.4,11,.25,hue)}}
- const accent=isPlayer?"cyan":kind===0?"cyan":kind===1?"copper":"violet";
 
- // Swept, closed airfoil-like fairings. Each class has its own wing planform.
- function aeroShell(){
-  const blade=(stations,z,h,mat,edge="graphite")=>loftPair(stations,z,h,mat,edge);
-  if(isPlayer){
-   blade([[-17,8,.25,.26],[-12,11,3.0,.72],[-5,16,5.2,.96],[3,22,7.5,1],[10,29,6.7,.89],[18,27,4.1,.77],[25,22,.25,.25]],2.05,3.7,"silver","navy");
-   blade([[-4,22,.2,.22],[4,29,2,.75],[11,33,2.5,1],[19,30,1.9,.75],[25,24,.18,.22]],.85,2.65,"titanium","graphite");
-   blade([[-10,10,.18,.27],[-3,15,1.6,.87],[7,23,2,1],[16,26,1,.68],[22,23,.18,.22]],5.05,1.1,"navy","titanium");
-  }else if(kind===0&&!alt){
-   blade([[-30,12,.15,.28],[-23,11.8,2.2,.85],[-15,13,4,1],[-7,17,6,1],[4,19,5.2,.85],[14,17,2.9,.75],[22,15,.15,.3]],1.35,3.7,"jade","navy");
-   blade([[-22,13,.15,.3],[-11,16,1.5,.9],[0,20,1.6,1],[12,18,.8,.65],[19,15,.15,.3]],4.2,1.25,"silver","navy");
-  }else if(kind===0&&alt){
-   blade([[-22,16,.15,.24],[-17,22,3.5,.8],[-9,25,4.1,1],[1,23,4.6,.94],[10,17,3.7,.85],[20,11,.15,.27]],1.05,4.1,"jade","graphite");
-   blade([[-19,20,.15,.24],[-10,26,1.4,.85],[-2,24,1.6,1],[7,20,1.0,.71],[15,14,.15,.3]],4.6,1.15,"cyan","navy");
-  }else if(kind===1&&!alt){
-   blade([[-28,22,.18,.3],[-23,24,4.8,.86],[-13,26,6.9,1],[-2,27,7,1],[11,26,6.2,.97],[20,23,3.6,.76],[27,21,.25,.3]],1.15,5.9,"brass","graphite");
-   blade([[-21,28,.18,.3],[-13,31,2.1,.87],[0,31,2.6,1],[12,29,1.8,.7],[20,24,.18,.3]],5.0,1.9,"titanium","copper");
-  }else if(kind===1&&alt){
-   blade([[-27,16,.2,.3],[-22,20,6,.89],[-11,23,8.4,1],[2,23,9.2,1],[14,22,8.0,.93],[23,18,4.6,.76],[30,17,.2,.3]],1.05,6.5,"copper","graphite");
-   blade([[-20,25,.2,.25],[-11,28,2.6,.9],[0,29,3.35,1],[10,28,2.9,.88],[22,23,1.6,.63],[27,19,.18,.3]],6.1,1.85,"gold","brass");
-  }else if(kind===2&&!alt){
-   blade([[-36,23,.14,.27],[-30,25,3.8,.8],[-22,28,6.1,1],[-12,29,6.5,1],[-1,25,7.4,.97],[10,20,5.2,.85],[20,15,2,.66],[27,12,.14,.26]],1.0,4.8,"violet","navy");
-   blade([[-29,29,.14,.24],[-23,32,2.1,.8],[-12,32,2.4,1],[-3,28,1.9,.85],[8,22,1.0,.64],[16,17,.14,.25]],5.1,1.4,"silver","violet");
-  }else{
-   blade([[-35,22,.14,.26],[-30,24,4.2,.82],[-23,27,6.4,1],[-14,29,5.9,.91],[-4,27,5.9,.92],[8,21,4.6,.8],[18,14,2.7,.76],[26,10,.15,.26]],.95,5.9,"violet","graphite");
-   blade([[-31,26,.15,.25],[-24,30,2.1,.88],[-14,32,2.4,1],[-4,30,1.6,.85],[7,24,1.1,.65],[17,16,.15,.27]],5.7,1.5,"navy","silver");
-  }
+ const isPlayer=type==="player",alt=String(type).endsWith("-alt"),kind=isPlayer?-1:parseInt(type,10);
+ const hue=isPlayer?"ice":kind===0?"ice":kind===1?"amber":"rose";
+ const hull=isPlayer?"silver":kind===0?"jade":kind===1?"copper":"violet";
+ const trim=isPlayer?"navy":kind===0?"cyan":kind===1?"gold":"navy";
+ // Faceted aerospace panels: long, straight chamfered seams, restrained edge breaks,
+ // and a machined center ridge. A separate material ring makes armor read as metal.
+ function panel(poly,z,h,top="silver",edge="graphite",be=.10){
+   const c=poly.reduce((a,p)=>[a[0]+p[0]/poly.length,a[1]+p[1]/poly.length],[0,0]);
+   const layers=[{s:0,z:z},{s:0,z:z+h*.22},{s:be,z:z+h}].map(q=>poly.map(([x,y])=>[mix(x,c[0],q.s),mix(y,c[1],q.s),q.z]));
+   for(let k=0;k<poly.length;k++){const n=(k+1)%poly.length;
+    for(let j=0;j<layers.length-1;j++){const a=layers[j],b=layers[j+1],material=j?"titanium":edge;tri(a[k],a[n],b[n],material);tri(a[k],b[n],b[k],material)}
+    const t=layers[2],ridge=[c[0],c[1],z+h+.32],unit=v=>{const q=Math.hypot(...v)||1;return v.map(x=>x/q)},N=v=>unit([(v[0]-c[0])*.020,(v[1]-c[1])*.020,1]);tri(ridge,t[k],t[n],top,[[0,0,1],N(t[k]),N(t[n])]);
+   }
  }
-  function contourDetail(){const layout=isPlayer?{x:20,y:12,z:6.4,l:6,w:2.5,m:"silver"}:kind===0?(alt?{x:17,y:-3,z:8.1,l:5.5,w:2.1,m:"jade"}:{x:14,y:4,z:5.6,l:5,w:2,m:"titanium"}):kind===1?(alt?{x:23,y:8,z:8.6,l:6,w:2.8,m:"brass"}:{x:25,y:4,z:8.6,l:6.5,w:2.5,m:"copper"}):(alt?{x:20,y:-12,z:9.5,l:6,w:2.5,m:"silver"}:{x:23,y:-12,z:9.0,l:6.5,w:2.5,m:"violet"});const {x,y,z,l,w,m}=layout;for(const d of [-1,1]){const cx=d*x;dome(cx,y,w,l,z,.72,m,"graphite");dome(cx,y-.35,w*.66,l*.76,z+.62,.45,m,"titanium");for(let i=0;i<3;i++){const yy=y-l*.45+i*l*.34;rect(cx,yy,w*1.02,.48,z+1.05,.14,"black")}rect(cx+d*w*.67,y+.35,.48,l*.83,z+.7,.12,light);for(let i of [-1,1])dome(cx,y+i*l*.72,.38,.38,z+.58,.18,"silver","navy")}}
- if(alt){
-  if(kind===0){ // Manta: flattened swept crescent with turquoise sensor veins.
-   loftPair([[-20,9,.2,.38],[-15,10,5,.9],[-8,16,11,1],[0,15,10,1],[8,12,6,.92],[15,8,3,.65],[20,5,.2,.28]],1.0,4.8,"jade","navy");
-   sides([[9,-15],[24,-7],[20,0],[12,5],[8,1]],5.6,1.5,"titanium","graphite",.09);
-   sides([[14,-9],[23,-5],[18,0],[11,-2]],7.2,.6,"cyan","navy",.07);
-   sides([[7,4],[17,4],[19,10],[12,17],[8,14]],4.8,2.6,"graphite","jade",.13);
-   loft([[-25,0,.16,.28],[-18,0,4.7,.84],[-12,0,7,1],[5,0,8,1],[13,0,4.4,.86],[19,0,.35,.3]],2.0,6.4,"navy","titanium");
-   dome(0,-5,4.8,10,8,3.2,"darkglass","cyan");
-   for(const d of [-1,1]){engine(d*10,14.5,3.5,4.7,7,"jade","ice");intake(d*18,-4,2.5,4.2,8,"ice");for(let i=0;i<3;i++)rect(d*(11+i*2),-11+i,1.1,2.5,7.4,.2,"ice")}
-   rect(0,-9,1.2,6,11.1,.3,"ice");rect(0,6,3,3,8.5,.5,"ice");
-  }else if(kind===1){ // Bastion: separate armored outriggers, stout reactor spine.
-   loftPair([[-23,15,.35,.4],[-19,19,8,.9],[-12,18,10,1],[0,18,10,1],[12,18,9,1],[20,15,6,.82],[23,20,.35,.4]],.8,6.1,"copper","graphite");
-   sides([[12,-17],[21,-19],[25,-12],[24,-4],[13,-5]],6.6,1.8,"gold","brass",.09);
-   sides([[11,0],[26,-1],[26,12],[21,20],[12,15]],6.2,2.1,"graphite","brass",.11);
-   sides([[4,-1],[15,-5],[16,3],[7,8]],3,3.5,"silver","graphite",.07);
-   loft([[-24,0,.2,.4],[-18,0,6,.95],[-7,0,6.4,1],[9,0,6.4,1],[17,0,6,.93],[24,0,.25,.4]],1.7,9.3,"titanium","graphite");
-   dome(0,-8,4.1,8.8,10.4,2.2,"darkglass","copper");
-   for(const d of [-1,1]){dome(d*20,-7,4.6,9.3,8.1,2.7,"brass","gold");engine(d*20,16,5.1,6.8,8.3,"brass","amber");engine(d*5,17.2,2.4,4.8,8.4,"titanium","amber");for(let j=0;j<4;j++)rect(d*20,-10+j*2.25,3.0,.85,10.9,.2,"black");rect(d*25,-3,1.2,5.6,8.6,.3,"amber")}
-   rect(0,6,4.0,5,10.6,.5,"amber");
-  }else{ // Wraith: broad crescent and tall central command spine.
-   loftPair([[-30,20,.3,.35],[-24,20,8,.86],[-14,19,9.5,1],[-4,16,11,1],[6,14,8,1],[13,11,4.5,.83],[18,12,.3,.4]],1.0,6.4,"violet","navy");
-   sides([[11,-17],[20,-25],[25,-21],[24,-12],[16,-6],[10,-9]],6.8,2,"silver","violet",.07);
-   sides([[14,-2],[23,-9],[26,-5],[21,6],[13,12]],6.9,1.8,"navy","graphite",.10);
-   sides([[9,7],[17,11],[15,22],[8,25],[6,17]],2.4,5.2,"violet","titanium",.10);
-   loft([[-33,0,.2,.3],[-24,0,6.4,.9],[-16,0,7.6,1],[3,0,9,1],[20,0,6,.94],[28,0,.25,.38]],1.9,9.4,"graphite","titanium");
-   bevel([[0,-26],[5,-17],[5,12],[0,20],[-5,12],[-5,-17]],10.6,2.6,"violet","navy",.08);
-   dome(0,-11,3.9,10,13.4,3.4,"darkglass","violet");
-   dome(0,8,4.2,5,13.4,2.2,"rose","navy");
-   for(const d of [-1,1]){engine(d*9,20,3.9,6.8,7.7,"violet","rose");engine(d*21,1,3.3,4.8,8,"navy","rose");dome(d*20,-17,3.1,6.7,9,1.8,"violet","silver");for(let j=0;j<3;j++)rect(d*(13+j*2),-13+j*2,1.2,3.1,9.1,.3,"rose")}
-  }
-  aeroShell();contourDetail();hostileDetail();return tris;
+ function pair(poly,z,h,top,edge,be=.1){for(const d of [-1,1])panel(poly.map(([x,y])=>[x*d,y]),z,h,top,edge,be)}
+ function band(x1,y1,x2,y2,w,z,h,mat){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;panel([[x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny]],z,h,mat,mat,.03)}
+ function pairBand(x1,y1,x2,y2,w,z,h,mat){for(const d of [-1,1])band(d*x1,y1,d*x2,y2,w,z,h,mat)}
+ function cockpit(x,y,rx,ry,z,height,edge){dome(x,y,rx*1.20,ry*1.035,z-.35,height*.64,edge,"graphite");dome(x,y,rx,ry,z+.15,height,"darkglass",edge);
+   band(x-rx*.39,y-ry*.52,x-rx*.26,y+ry*.34,.45,z+height*.92,.10,"white");
  }
+ function thrust(x,y,rx,ry,z,metal,glow){
+   panel([[x-rx,y-ry],[x+rx,y-ry],[x+rx*.88,y+ry*.42],[x+rx*.50,y+ry],[x-rx*.50,y+ry],[x-rx*.88,y+ry*.42]],z,1.8,metal,"graphite",.06);
+   dome(x,y+.2,rx*.72,ry*.66,z+1.85,.45,"black","titanium");
+   collar(x,y+.2,rx*.72,ry*.64,z+2.02,.25,"silver");
+   collar(x,y+.2,rx*.43,ry*.39,z+2.28,.18,"navy");
+   dome(x,y+.2,rx*.38,ry*.33,z+2.12,.44,glow,"navy");
+   for(const d of [-1,1]){band(x+d*rx*.75,y-ry*.64,x+d*rx*.61,y+ry*.36,.47,z+1.82,.10,"titanium");}
+ }
+ function vents(x,y,n,w,spacing,z){for(let i=0;i<n;i++){const yy=y+(i-(n-1)/2)*spacing;band(x-w*.5,yy,x+w*.5,yy+.28,.55,z,.13,"black");band(x-w*.44,yy-.48,x+w*.44,yy-.19,.28,z+.16,.06,"silver")}}
+ function insignia(x,y,z,d,mat){for(let i=0;i<3;i++)band(d*(x+i*1.35),y+i*1.05,d*(x+2+i*1.35),y+2.15+i*1.05,.52,z,.10,mat)}
+ function hullLoft(stations,z,h,mat){loft(stations,z,h,mat,"graphite")}
+ // RANGER: authoritative swept-arrow silhouette, white ceramic and midnight-blue
+ // anodised armor; recessed cobalt cockpit and turquoise powered strips.
  if(isPlayer){
-  loftPair([[-11,4,.3,.32],[-7,8,3.5,.78],[0,13,6.2,1],[11,19,10,1],[18,20,8,.93],[23,20,.3,.35]],.9,3.7,"titanium","graphite");
-  sides([[8,-6],[12,-2],[25,11],[22,15],[12,8]],4,1.4,"silver","titanium",.07);
-  sides([[14,10],[23,14],[22,21],[16,19]],4.8,1.5,accent,"graphite",.10);
-  sides([[6,6],[11,8],[12,20],[6,25]],1.1,5,"graphite","titanium",.12);
-  sides([[5,12],[10,12],[10,22],[5,24]],6,1.6,"silver","graphite",.12);
-  sides([[5.4,21],[9.5,21],[9.5,25],[5.4,25]],7.2,.7,light,accent,.08);
-  loft([[-30,0,.16,.28],[-20,0,4.2,.88],[-12,0,7,1],[10,0,8,1],[18,0,4.5,.86],[23,0,.2,.38]],1.9,6.8,"silver","titanium");
-  bevel([[0,-23],[5,-9],[5,6],[0,14],[-5,6],[-5,-9]],8,1.4,"navy","graphite",.08);
-  bevel([[0,-15],[3.8,-7],[3,2],[0,7],[-3,2],[-3.8,-7]],10,2.2,"cyan","navy",.10);
-  bevel([[0,-13],[1.7,-6],[0,0],[-1.7,-6]],12,.35,"ice","cyan",.07);
-  sides([[9,-9],[13,-5],[26,8],[25,11],[11,1]],5,1.1,"navy","titanium",.07);
-  sides([[12,1],[22,8],[20,10],[13,6]],6.2,.65,"silver","graphite",.10);
-  sides([[14,16],[17,17],[19,21],[16,23]],5.1,.85,"gold","graphite",.10);
-  sides([[7,-17],[10,-11],[13,-7],[10,0],[7,-3]],3,2.8,"ceramic","titanium",.10);
-  sides([[22,8],[30,12],[30,17],[27,21],[25,16]],2,2.3,"redtrim","graphite",.10);
-  sides([[9,12],[12,15],[12,22],[9,25]],6,2.8,"titanium","graphite",.10);
-  sides([[8,-13],[13,-11],[35,8],[33,14],[26,16],[14,3]],.7,2.4,"titanium","graphite",.09);
-  sides([[16,-3],[32,9],[30,11],[19,3]],3.3,1.3,"ceramic","navy",.07);
-  sides([[24,11],[31,14],[29,23],[24,26],[20,20]],1.4,4.3,"navy","titanium",.10);
-  sides([[27,13],[30,15],[27,22],[24,23]],6.1,.8,"redtrim","graphite",.08);
-  dome(0,-6,4.3,9.2,10.3,4.2,"darkglass","navy");
-  for(const d of [-1,1]){engine(d*7.4,21.7,4,5.3,7.5,"titanium","ice");rect(d*30,11,1.4,3.3,4.9,.27,"ice")}
-  rect(-1.7,-8,1.0,6.0,14.0,.24,"ice");
-  for(let s of [-1,1]){
-    intake(s*16,10,2.6,5.2,7.0,"ice");
-    rect(s*21,13,3.2,5,6.0,.3,light);
-    for(let j=0;j<3;j++)rect(s*(13+j*2),6+j*1.7,1.05,3.3,6.1,.18,"graphite");
-    rect(s*6,15,1.2,4,8.3,.2,"gold");
-  }
- }else if(kind===0){
-  loftPair([[-16,11,.28,.32],[-11,12,7,.9],[-4,11.5,7.1,1],[4,11,6,1],[10,10.5,3.5,.8],[14,11,.3,.35]],.85,3.8,"titanium","graphite");
-  sides([[9,-8],[16,-10],[15,0],[10,4]],4.1,1.9,accent,"graphite",.09);
-  sides([[12,2],[17,3],[14,9],[9,11]],4.5,.9,"silver","titanium",.12);
-  loft([[-20,0,.15,.3],[-12,0,4.8,.85],[-8,0,7,1],[9,0,6,1],[15,0,2.3,.7],[18,0,.2,.35]],1.9,5.8,"titanium","graphite");
-  bevel([[0,-11],[4,-4],[3,6],[0,10],[-3,6],[-4,-4]],7.3,2.6,"cyan","navy",.10);
-  sides([[11,-16],[17,-12],[16,-8],[11,-10]],4.4,.75,"navy","graphite",.10);
-  sides([[10,7],[14,4],[12,12],[9,14]],5.1,.6,"ice","cyan",.12);
-  sides([[6,-12],[9,-21],[17,-18],[19,-11],[13,-8]],1.5,2.1,"jade","navy",.10);
-  sides([[15,-6],[20,-4],[18,6],[14,9],[13,2]],3.5,1.5,"silver","graphite",.09);
-  sides([[6,-13],[11,-24],[14,-26],[14,-12],[17,-4],[9,4]],.9,2.8,"jade","graphite",.09);
-  sides([[9,1],[17,8],[21,17],[16,22],[8,12]],1.1,2.4,"navy","titanium",.10);
-  sides([[12,9],[18,17],[15,19],[11,13]],4.0,1.1,"silver","jade",.08);
-  dome(0,-2,3.9,6.8,9,2.6,"darkglass","cyan");
-  for(const d of [-1,1])engine(d*9,16.3,3.0,4.0,3.8,"navy","ice");
-  rect(0,-3,3.7,3.4,11.7,.25,light);
-  for(let s of [-1,1]){rect(s*13,-4,2.3,4.6,6.2,.25,light);rect(s*10,6,1.2,3.0,6.2,.22,"graphite")}
- }else if(kind===1){
-  loftPair([[-19,18.5,4.5,.52],[-13,17,8,.87],[-6,15.5,10,1],[6,16,9,1],[12,16,8,.95],[18,15,.4,.38]],.9,4.7,"copper","graphite");
-  sides([[10,-8],[15,-15],[22,-14],[23,-9],[17,-3],[11,0]],5.3,1.5,"gold","copper",.12);
-  sides([[12,1],[23,0],[22,10],[15,14]],5.5,2,"titanium","graphite",.13);
-  sides([[16,4],[21,4],[20,9],[16,10]],8,.7,"copper","graphite",.12);
-  loft([[-21,0,.16,.3],[-15,0,5.8,.86],[-9,0,8.5,1],[7,0,10,1],[16,0,5.2,.85],[23,0,.2,.35]],1.9,6.9,"silver","graphite");
-  bevel([[0,-15],[5,-8],[6,5],[0,14],[-6,5],[-5,-8]],8.1,1.8,"copper","navy",.10);
-  bevel([[0,-7],[4,-3],[3,4],[-3,4],[-4,-3]],10.2,1.0,"gold","copper",.1);
-  sides([[23,-17],[26,-9],[24,0],[21,-6]],4.3,1.1,"graphite","copper",.07);
-  sides([[12,8],[15,11],[15,17],[10,14]],6.2,1.2,"gold","copper",.10);
-  sides([[12,-18],[20,-24],[25,-22],[26,-16],[21,-12],[14,-14]],1.2,4.2,"brass","graphite",.11);
-  sides([[17,-9],[24,-10],[24,-3],[18,0]],7,1.7,"copper","gold",.15);
-  sides([[17,-17],[27,-20],[31,-14],[30,10],[24,17],[20,12]],1.2,4.5,"brass","graphite",.09);
-  sides([[23,-14],[28,-13],[27,-5],[23,-3]],6,1.6,"gold","copper",.09);
-  sides([[22,2],[28,1],[28,10],[25,14],[22,12]],5.5,2.4,"titanium","graphite",.11);
-  dome(0,-2,4.4,7.8,10.8,2.5,"darkglass","copper");
-  for(const d of [-1,1]){engine(d*20,14.7,4.8,5.8,5.9,"brass","amber");engine(d*7,18.5,3,4.6,7.9,"copper","amber")}
-  rect(0,0,3.1,3.7,13.4,.3,light);
-  for(let s of [-1,1])intake(s*20,5,3.2,4.2,9,"amber");
-  for(let s of [-1,1]){rect(s*19,5,1.8,5.2,8.9,.3,light);for(let j=0;j<3;j++)rect(s*(12+j*2),-10+j,1.0,3.2,7.1,.18,"graphite")}
+   pair([[5,-20],[12,-12],[35,2],[34,12],[28,17],[13,8],[7,17]],1.15,2.55,"navy","black",.06);
+   pair([[8,-15],[13,-10],[33,3],[29,9],[16,4],[9,11]],3.15,1.65,"silver","titanium",.055);
+   pair([[13,-8],[31,2],[28,5],[17,1]],4.95,.55,"ceramic","navy",.04);
+   pair([[19,5],[31,10],[28,15],[20,11]],4.1,.65,"navy","graphite",.06);
+   pair([[27,6],[34,8],[34,13],[29,15]],2.6,.85,"redtrim","graphite",.04);
+   hullLoft([[-36,0,.22,.38],[-25,0,3.5,.68],[-15,0,5.2,.95],[-3,0,6.7,1],[12,0,8.2,.85],[24,0,4.8,.70],[29,0,.4,.42]],1.25,7.1,"ceramic");
+   panel([[0,-34],[2.3,-20],[3.6,-12],[0,-8],[-3.6,-12],[-2.3,-20]],6.0,1.65,"silver","navy",.10);
+   pair([[5,-7],[10,-2],[12,13],[9,23],[5,24]],3.25,3.0,"graphite","titanium",.08);
+   pair([[8,0],[12,4],[12,17],[9,22],[8,14]],6.1,1.25,"silver","navy",.06);
+   cockpit(0,-9,3.8,11.5,8.4,3.0,"navy");
+   pairBand(9,-10,25,1,.60,5.18,.15,"ice");pairBand(18,4,29,9,.48,5.1,.14,"ice");
+   for(const d of [-1,1]){thrust(d*10,23.0,4.3,5.7,4.25,"navy","ice");vents(d*10,10,5,3.2,1.55,7.25);insignia(22,6,4.95,d,"white")}
+   panel([[-4,16],[4,16],[3,24],[-3,24]],6.6,.55,"navy","black",.04);
+   band(0,17,0,23,.69,7.2,.16,"ice");
+ }else if(kind===0&&!alt){
+   // SCOUT: narrow arrow, forward-leaning forked aero vanes, jade sensor trim.
+   pair([[6,-11],[11,-31],[17,-25],[23,-8],[19,11],[9,18]],1.05,2.9,"graphite","navy",.065);
+   pair([[10,-28],[16,-22],[21,-8],[17,4],[12,2]],3.85,1.45,"jade","titanium",.07);
+   pair([[12,-15],[17,-10],[19,-3],[15,1]],5.2,.60,"silver","navy",.06);
+   pair([[8,1],[15,4],[17,16],[12,24],[6,19]],2.0,3.75,"titanium","graphite",.07);
+   hullLoft([[-26,0,.2,.28],[-17,0,3.0,.75],[-8,0,5.5,1],[5,0,5.8,1],[19,0,4.6,.85],[24,0,.2,.3]],1.45,6.2,"silver");
+   cockpit(0,-5,3.5,9.0,7.6,2.5,"navy");
+   pairBand(11,-24,18,-7,.66,5.3,.10,"ice"); pairBand(12,3,15,15,.55,5.9,.10,"ice");
+   for(const d of [-1,1]){thrust(d*10,20,3.5,5.0,4.1,"jade","ice");vents(d*13,8,4,3.2,1.45,5.9);insignia(12,-13,5.87,d,"white")}
+ }else if(kind===0&&alt){
+   // MANTA: broad angular wing with distinctly clipped outer edges and recessed center.
+   pair([[5,-15],[21,-19],[34,-8],[33,0],[21,18],[8,15]],1.0,3.4,"navy","graphite",.06);
+   pair([[10,-14],[22,-17],[32,-7],[24,4],[12,7]],4.05,1.75,"jade","graphite",.065);
+   pair([[23,-14],[31,-7],[27,-2],[21,-6]],5.8,.55,"silver","graphite",.05);
+   pair([[10,8],[23,5],[23,13],[14,21]],3.1,1.15,"titanium","graphite",.055);
+   hullLoft([[-26,0,.3,.35],[-18,0,2.6,.83],[-9,0,6.0,1],[8,0,6.7,.9],[19,0,5,.74],[24,0,.2,.33]],1.4,6.5,"graphite");
+   cockpit(0,-7,4.2,9.8,7.15,2.7,"jade");
+   pairBand(11,-12,28,-7,.67,5.88,.10,"ice");pairBand(27,1,19,12,.73,4.95,.10,"ice");
+   for(const d of [-1,1]){thrust(d*10,19,4.25,5.1,4.5,"navy","ice");vents(d*17,3,4,4.2,1.45,5.9);insignia(24,-7,6.3,d,"white")}
+ }else if(kind===1&&!alt){
+   // CORSAIR: heavy separated nacelles, deep bronze plating, black ceramic inserts.
+   pair([[9,-10],[17,-25],[25,-26],[31,-16],[31,12],[23,23],[15,14]],1.0,4.0,"graphite","black",.06);
+   pair([[17,-25],[25,-24],[29,-14],[28,10],[23,16],[16,10]],4.2,2.85,"copper","graphite",.06);
+   pair([[20,-21],[25,-19],[27,-10],[25,-6],[20,-9]],6.9,1.0,"gold","graphite",.09);
+   pair([[10,-3],[17,-9],[18,4],[11,12]],3.55,2.5,"titanium","graphite",.08);
+   pair([[21,5],[28,3],[27,12],[23,19],[19,13]],6.5,1.05,"brass","navy",.08);
+   hullLoft([[-28,0,.4,.39],[-21,0,5,.87],[-10,0,7.8,1],[6,0,8.7,1],[22,0,5.2,.82],[27,0,.5,.42]],1.5,8.0,"silver");
+   cockpit(0,-8,4.15,10.1,9.1,3,"copper");
+   pairBand(21,-16,23,-9,.69,8.05,.13,"amber");pairBand(23,7,24,13,.68,7.75,.12,"amber");
+   for(const d of [-1,1]){thrust(d*23,20,5.1,5.7,4.65,"brass","amber");thrust(d*7.2,21,3.0,4.7,6.15,"navy","amber");vents(d*23,-1,5,4.3,1.6,7.32);insignia(20,-14,7.97,d,"white")}
+ }else if(kind===1&&alt){
+   // BASTION: compact H-shaped industrial armor and twin gold-edged pods.
+   pair([[10,-9],[14,-22],[24,-26],[31,-20],[33,-4],[31,19],[25,25],[14,18]],.9,4.2,"navy","black",.055);
+   pair([[15,-21],[26,-23],[30,-15],[30,14],[24,20],[15,11]],4.45,2.55,"brass","graphite",.06);
+   pair([[17,-17],[27,-18],[29,-9],[23,-5],[17,-8]],6.75,1.35,"copper","graphite",.07);
+   pair([[7,-3],[16,-1],[18,8],[7,15]],3.15,3.5,"silver","graphite",.065);
+   pair([[21,4],[29,4],[27,14],[23,15],[19,9]],6.85,.85,"graphite","titanium",.06);
+   hullLoft([[-27,0,.42,.38],[-18,0,5.1,.88],[-9,0,7,1],[9,0,7,1],[22,0,5.7,.8],[27,0,.25,.41]],1.4,9.05,"titanium");
+   cockpit(0,-10,4.1,8.9,10,2.35,"brass");
+   panel([[-4,7],[4,7],[5,14],[0,20],[-5,14]],9.4,1.8,"graphite","copper",.10);
+   band(0,10,0,16,1.12,11.22,.2,"amber");
+   for(const d of [-1,1]){thrust(d*24,19,5.2,6.25,4.95,"brass","amber");thrust(d*7,22,3.0,4.2,6.55,"titanium","amber");vents(d*23,-2,5,4.8,1.45,7.2);insignia(21,-15,8.15,d,"white")}
+ }else if(kind===2&&!alt){
+   // OVERSEER: elongated split crescent, rich purple metallic shoulders and cold light seams.
+   pair([[7,-12],[20,-34],[29,-29],[35,-16],[34,3],[25,21],[14,9]],1.15,3.75,"navy","black",.07);
+   pair([[15,-23],[23,-31],[31,-24],[34,-15],[29,-8],[23,-15]],4.1,2.7,"violet","graphite",.075);
+   pair([[21,-10],[31,-8],[31,5],[23,15],[16,5]],4.35,3.25,"violet","graphite",.045);
+   pair([[22,-22],[30,-17],[30,-13],[24,-16]],6.85,.72,"silver","graphite",.04);
+   pair([[9,-5],[17,-7],[21,6],[13,14]],3.6,2.4,"titanium","navy",.07);
+   hullLoft([[-31,0,.24,.36],[-19,0,4.4,.85],[-9,0,7,1],[6,0,8.7,1],[21,0,6,.87],[28,0,.25,.39]],1.65,9.4,"graphite");
+   panel([[0,-29],[2.2,-17],[3.4,-9],[0,-3],[-3.4,-9],[-2.2,-17]],8.5,2.4,"violet","navy",.08);
+   cockpit(0,-6,4.25,10,10.4,3.1,"navy");
+   pairBand(20,-27,29,-17,.72,6.96,.16,"rose");pairBand(26,-6,29,1,.71,7.5,.15,"rose");
+   for(const d of [-1,1]){thrust(d*9,23,4.4,5.8,6.15,"violet","rose");thrust(d*24,12,3.6,5.2,5.15,"navy","rose");vents(d*24,-1,5,3.9,1.5,7.75);insignia(23,-19,7.55,d,"white")}
  }else{
-  loftPair([[-25,19,.28,.35],[-20,17,7.8,.87],[-10,16,9.8,1],[0,16,10,1],[9,15,8,.95],[16,12,5,.8],[20,14,.3,.35]],1.1,4.9,"titanium","graphite");
-  sides([[12,-17],[20,-21],[23,-16],[23,-7],[17,-3],[12,-7]],5.6,2.2,"violet","graphite",.12);
-  sides([[12,1],[22,-2],[22,8],[15,15],[11,9]],5.8,2.5,"silver","graphite",.14);
-  sides([[10,-5],[14,-2],[14,6],[10,10]],7.0,1.2,"graphite","titanium",.11);
-  loft([[-23,0,.18,.3],[-16,0,6.4,.88],[-9,0,9,1],[5,0,11,1],[17,0,7,.93],[24,0,.2,.37]],2.1,7.9,"graphite","titanium");
-  bevel([[0,-18],[6,-9],[7,7],[0,17],[-7,7],[-6,-9]],9.2,2.1,"violet","navy",.13);
-  bevel([[0,-9],[4,-4],[5,4],[0,11],[-5,4],[-4,-4]],11.5,2,"navy","violet",.12);
-  bevel([[0,-5],[3,-1],[3,4],[0,7],[-3,4],[-3,-1]],13.6,.8,light,"violet",.08);
-  sides([[19,-24],[25,-18],[24,-12],[21,-18]],5.6,1.2,"gold","graphite",.10);
-  sides([[12,10],[17,12],[15,19],[9,17]],7.9,.8,"violet","navy",.09);
-  sides([[9,-18],[15,-27],[21,-26],[24,-20],[17,-16]],2,3.8,"violet","graphite",.10);
-  sides([[16,-3],[24,-6],[26,-1],[23,7],[17,8]],6.2,2.8,"navy","silver",.14);
-  sides([[12,-19],[19,-31],[27,-29],[33,-21],[32,-11],[25,-7],[19,-13]],1.1,4.3,"violet","graphite",.10);
-  sides([[21,-26],[27,-25],[30,-20],[28,-15],[24,-18]],6.4,1.5,"silver","navy",.10);
-  sides([[21,1],[28,0],[29,8],[22,15],[16,17],[15,11]],3.3,3.8,"violet","graphite",.10);
-  sides([[10,17],[14,20],[11,28],[7,25]],2,4.4,"navy","titanium",.11);
-  dome(0,0,5.0,7.7,13,3.0,"darkglass","violet");
-  for(const d of [-1,1]){engine(d*8,21.1,4.1,6.2,6.8,"violet","rose");engine(d*21,10.8,3.3,4.5,7.5,"navy","rose")}
-  rect(0,-1,2,4,16.2,.4,"rose");
-  for(let s of [-1,1]){intake(s*19,1,3.3,5.1,9.1,"rose");rect(s*19,-13,3,5,8.1,.8,light);rect(s*17,7,4.2,1.5,8.6,.25,light);for(let j=0;j<3;j++)rect(s*(13+j*2),1+j,1.0,3.3,8.6,.22,"graphite")}
+   // WRAITH: swept jagged forward fangs, almost black frame with magenta energy traces.
+   pair([[9,-10],[17,-32],[25,-35],[31,-24],[29,-10],[35,2],[26,15],[16,19],[10,9]],1.05,4.4,"graphite","black",.055);
+   pair([[15,-23],[24,-33],[29,-24],[26,-11],[21,-9]],5.2,2.25,"violet","navy",.065);
+   pair([[20,-4],[31,0],[27,10],[18,13],[14,7]],5.05,2.1,"navy","graphite",.06);
+   pair([[22,-27],[27,-23],[25,-18],[21,-19]],7.35,.8,"silver","violet",.06);
+   pair([[10,-3],[17,-6],[21,4],[16,12],[11,10]],3.6,2.65,"titanium","graphite",.08);
+   hullLoft([[-36,0,.25,.30],[-26,0,3.7,.86],[-16,0,5.8,1],[0,0,7.9,1],[19,0,6.6,.85],[28,0,.24,.42]],1.65,10.25,"navy");
+   cockpit(0,-13,3.6,11.2,11,2.7,"violet");
+   panel([[-3,4],[3,4],[5,15],[0,21],[-5,15]],9.8,.8,"violet","graphite",.08);
+   band(0,8,0,16,.9,10.7,.35,"rose");
+   pairBand(18,-26,25,-30,.68,7.7,.14,"rose");pairBand(25,-20,23,-12,.68,7.5,.14,"rose");
+   for(const d of [-1,1]){thrust(d*10,22,4.15,5.8,6.4,"violet","rose");thrust(d*25,9,3.9,4.9,5.0,"navy","rose");vents(d*24,1,4,3.9,1.52,7.4);insignia(21,-25,8.2,d,"white")}
  }
- // Sculpted panels, vent lips and curved canopy armor on the four hull families.
- if(isPlayer){dome(0,-21,3.15,7.5,8.2,2.5,"ceramic","titanium");for(const d of [-1,1]){dome(d*16,8,3.5,9.2,5.7,2.0,"silver","navy");rect(d*26,17,1.2,5.1,7.1,.15,"redtrim");for(let j=0;j<4;j++)rect(d*(15+j*1.8),7+j*.8,.8,2.8,8.0,.18,"black")}}
- else if(kind===0){for(const d of [-1,1]){dome(d*9,-9,2.6,7.1,4.7,1.8,"jade","navy");rect(d*13,1,1.0,4,6.5,.24,"ice")}}
- else if(kind===1){for(const d of [-1,1]){dome(d*25,-2,4.2,9.2,6.2,2.8,"brass","copper");for(let j=0;j<4;j++)rect(d*25,-6+j*2.2,3.2,.9,9.15,.2,"black");rect(d*29,-5,1.1,5,7.4,.25,"amber")}}
- else {for(const d of [-1,1]){dome(d*25,-17,3.7,6.5,6.7,2.6,"violet","silver");dome(d*17,8,2.9,6.1,8,2,"navy","titanium");for(let j=0;j<3;j++)rect(d*18,5+j*2.2,2.4,.9,10.1,.2,"rose")}}
+
+ // Secondary structure is integrated beneath the sweeping shell rather than floating
+ // separate wings. Each class owns a distinct dorsal equipment/armour layout.
+ if(isPlayer){
+   pair([[4,-4],[11,-2],[17,4],[13,10],[6,12]],2.0,3.4,"titanium","navy",.10);
+   pair([[3,4],[6,6],[8,15],[5,20],[3,15]],7.55,1.17,"navy","graphite",.10);
+   pairBand(5,9,6.5,15,.62,8.92,.12,"ice");
+   panel([[-4,5],[4,5],[3,10],[2,13],[-2,13],[-3,10]],8.1,.72,"silver","navy",.11);
+   panel([[-3,13],[3,13],[2.4,17],[-2.4,17]],7.9,.8,"graphite","titanium",.12);
+   pairBand(4,-27,4.8,-18,.56,6.7,.13,"navy");
+ }else if(kind===0&&!alt){
+   pair([[4,-6],[13,-3],[15,6],[9,11],[5,9]],2.2,3.1,"navy","graphite",.07);
+   pair([[3,5],[6,6],[7,13],[5,18],[3,15]],6.3,1.35,"jade","navy",.09);
+   panel([[-3,8],[3,8],[3,13],[0,18],[-3,13]],7.0,.9,"graphite","titanium",.06);
+   band(0,10,0,14,.65,8.05,.16,"ice");
+ }else if(kind===0&&alt){
+   pair([[4,-15],[15,-10],[18,0],[13,12],[5,14]],1.85,3.3,"graphite","navy",.08);
+   pair([[4,-9],[7,-5],[7,7],[4,10]],6.6,1.05,"silver","navy",.085);
+   panel([[-4,7],[4,7],[4,12],[0,20],[-4,12]],7.3,1.0,"jade","graphite",.08);
+   pairBand(3,9,2,15,.60,8.48,.13,"ice");
+ }else if(kind===1&&!alt){
+   pair([[6,-13],[12,-10],[21,-3],[19,10],[8,16]],2.1,4.6,"graphite","black",.08);
+   pair([[5,0],[10,1],[13,12],[10,18],[5,15]],8.3,1.45,"copper","navy",.08);
+   panel([[-4,5],[4,5],[5,11],[2,17],[-2,17],[-5,11]],9.3,1.2,"navy","graphite",.07);
+   pairBand(6,6,8,13,.78,9.9,.17,"amber");
+   band(0,8,0,13,.60,10.7,.16,"amber");
+ }else if(kind===1&&alt){
+   pair([[5,-12],[13,-8],[22,-1],[20,12],[7,16]],2.15,4.5,"graphite","navy",.10);
+   pair([[4,-4],[8,0],[12,11],[8,19],[4,16]],9.0,1.45,"silver","graphite");
+   pairBand(7,4,9,12,.72,10.6,.16,"amber");
+   pair([[13,-12],[22,-10],[20,-4],[14,-5]],6.7,.85,"silver","graphite");
+ }else if(kind===2&&!alt){
+   pair([[6,-17],[18,-12],[27,-1],[21,16],[9,20]],1.95,4.6,"graphite","navy",.085);
+   pair([[5,-4],[10,-2],[13,10],[9,20],[5,16]],9.25,1.42,"violet","navy",.10);
+   panel([[-4,5],[4,5],[4,10],[0,18],[-4,10]],10.2,1.25,"navy","graphite",.08);
+   pairBand(6,4,9,12,.72,10.9,.16,"rose");
+   band(0,8,0,14,.85,11.65,.17,"rose");
+ }else{
+   pair([[5,-18],[15,-11],[28,-2],[22,18],[8,21]],1.8,4.8,"navy","black",.065);
+   pair([[4,-4],[9,-1],[12,11],[8,20],[4,16]],9.65,1.2,"silver","graphite",.095);
+   pairBand(6,6,9,14,.75,11.05,.14,"rose");
+   pair([[12,2],[23,3],[25,7],[18,11],[12,9]],5.45,1.65,"violet","graphite",.07);
+ }
  if(isPlayer){const u=profile(levels);
-  if(u.damage){for(const d of [-1,1]){rect(d*5.5,-17,1.8+u.damage*.5,8,8,1.7,"titanium","graphite");rect(d*5.5,-18,1.3,4.5,10,.35,u.damage>=3?"rose":u.damage>=2?"amber":"ice")}dome(0,8,3.7,4.7,9.1,1.9,u.damage>=3?"rose":u.damage>=2?"amber":"ice","navy")}
-  if(u.fire){sides([[12,1],[18,3],[20,7],[15,8]],7.2,1.2,"copper","graphite",.07);for(const d of [-1,1])for(let i=0;i<u.fire;i++)rect(d*(14+i*1.6),4+i,1.1,2.6,8.6,.25,"amber")}
-  if(u.speed){sides([[18,12],[24,14],[24,23],[20,27],[17,20]],2.5,4,"navy","titanium",.12);for(const d of [-1,1])engine(d*20,21.4,3.2+u.speed*.25,4.5,6.8,"silver","ice")}
-  if(u.spread){for(const d of [-1,1]){rect(d*16,-7,3.0,12,3.4,3.1,"titanium","graphite");rect(d*16,-13,2.0,3.8,6.6,.5,"ice");if(u.spread>1){rect(d*25,2,2.8,11,4.3,2.3,"ceramic","navy");rect(d*25,-3,1.9,4,6.8,.3,"ice")}}}
-  if(u.shield){for(const d of [-1,1]){dome(d*13,1,2.9,4.0,7.1,1.6,"violet","navy");rect(d*13,.5,1.3,3.2,8.9,.25,"rose");if(u.shield>=2)rect(d*27,12,2.2,4.1,7.2,.5,"rose")}}
-  if(u.hull){sides([[6,-6],[10,-2],[13,9],[10,14],[7,9]],7.6,1.2+u.hull*.4,"ceramic","titanium",.09);for(const d of [-1,1])for(let j=0;j<u.hull;j++)rect(d*(7+j*1.8),11-j,1.3,2.6,10.5,.24,"gold")}
+   if(u.damage){pair([[4,-25],[5.5,-22],[7,-12],[5,-8]],6.9,1.5+u.damage*.24,"titanium","graphite");pairBand(5,-21,6,-13,1.05,9.15,.25,u.damage>=3?"rose":u.damage>=2?"amber":"ice");dome(0,6,2.9,4.0,8.4,1.45,u.damage>=3?"rose":u.damage>=2?"amber":"ice","navy")}
+   if(u.fire){for(const d of [-1,1]){panel([[d*12,-1],[d*18,4],[d*20,7],[d*14,9]],5.4,1.15,"copper","graphite");for(let j=0;j<u.fire;j++)band(d*(13+j*1.6),3+j,d*(15+j*1.6),5+j,1,6.6,.26,"amber")}}
+   if(u.speed){pair([[15,10],[21,10],[25,22],[20,27],[16,20]],2.7,2.9,"navy","titanium");for(const d of [-1,1])thrust(d*20,22,3.1+u.speed*.21,4.5,5.2,"silver","ice")}
+   if(u.spread){pair([[10,-15],[14,-12],[17,-3],[13,2]],4.0,2.25,"titanium","navy");pairBand(12,-11,15,-5,1.1,6.6,.38,"ice");if(u.spread>1){pair([[22,-1],[26,2],[27,10],[23,12]],4.4,2.0,"ceramic","navy");pairBand(24,2,25,8,.9,6.7,.35,"ice")}}
+   if(u.shield){for(const d of [-1,1]){dome(d*13,2,2.8,3.9,6.0,1.75,"violet","navy");band(d*13,-.5,d*13,3,.92,7.9,.3,"rose");if(u.shield>=2)band(d*26,10,d*27,14,1.2,5.2,.27,"rose")}}
+   if(u.hull){pair([[5,-3],[9,0],[11,13],[7,17],[5,10]],7.0,1.3+u.hull*.45,"ceramic","titanium");for(const d of [-1,1])for(let j=0;j<u.hull;j++)band(d*(7+j*1.05),11-j,d*(7+j*1.05),13-j,.64,9.7,.21,"gold")}
  }
- aeroShell();contourDetail();hostileDetail();return tris;
-}
+ return tris;
+ }
 function renderShip(type,size=320,bank=0,levels={},view={}){
  const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),p=clamp(Number(view.pitch)||0,-38,38)*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),yaw=(Number(view.yaw)||0)*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw);const turn=([x,y,z])=>{let xx=x*cs+(z-6)*sn,zz=-x*sn+(z-6)*cs,yy=y*cp-zz*sp;zz=y*sp+zz*cp;return [xx*cy-yy*sy,xx*sy+yy*cy,zz+6]};const normalTurn=n=>{const q=turn([n[0],n[1],n[2]+6]);return [q[0],q[1],q[2]-6]};const tris=model(type,levels).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m,n:t.n?t.n.map(normalTurn):null,src:[t.a,t.b,t.c]})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
  const scale=size/(view.inspect?92:80),center=size/2,emission=new Uint8Array(size*size);
@@ -224,14 +226,14 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const wa=edge(pb,pc,x+.5,y+.5)/area,wb=edge(pc,pa,x+.5,y+.5)/area,wc=1-wa-wb;if(wa<0||wb<0||wc<0)continue;let z=wa*a[2]+wb*b[2]+wc*c[2],i=y*size+x;if(z<=depth[i])continue;depth[i]=z;emission[i]=m.emissive?1:0;let j=i*4;
      const sx=wa*t.src[0][0]+wb*t.src[1][0]+wc*t.src[2][0],sy=wa*t.src[0][1]+wb*t.src[1][1]+wc*t.src[2][1],sz=wa*t.src[0][2]+wb*t.src[1][2]+wc*t.src[2][2];
      let px=nx,py=ny,pz=nz;if(t.n){px=wa*t.n[0][0]+wb*t.n[1][0]+wc*t.n[2][0];py=wa*t.n[0][1]+wb*t.n[1][1]+wc*t.n[2][1];pz=wa*t.n[0][2]+wb*t.n[1][2]+wc*t.n[2][2];const l=Math.hypot(px,py,pz)||1;px/=l;py/=l;pz/=l;if(pz<0){px=-px;py=-py;pz=-pz}}
-     if(m.emissive){data[j]=m.rgb[0];data[j+1]=m.rgb[1];data[j+2]=m.rgb[2];data[j+3]=255;continue}
+     if(m.emissive){const core=clamp(pz*.87+.13),hot=Math.pow(core,3)*.46;data[j]=m.rgb[0]*(.76+.24*core)+(255-m.rgb[0])*hot;data[j+1]=m.rgb[1]*(.76+.24*core)+(255-m.rgb[1])*hot;data[j+2]=m.rgb[2]*(.76+.24*core)+(255-m.rgb[2])*hot;data[j+3]=255;continue}
      const finish=hullFinish(sx,sy,sz,m,type,Math.min(2,Math.max(0,Number(view.wear)||0))),metal=m.metal||0,glass=m===materials.darkglass,roughness=glass?.17:(m===materials.graphite||m===materials.black)?.70:m===materials.ceramic?.52:.32+(1-metal)*.28;
      // Three continuous studio reflection lobes, evaluated in camera-space.
      const rx=2*pz*px,ry=2*pz*py,rz=2*pz*pz-1,sky=clamp(.55-.32*ry+.25*rz),key=clamp(-.48*px-.48*py+.73*pz),fill=clamp(.64*px-.35*py+.34*pz),rim=clamp(.36*px+.72*py+.25*pz);
      const d1=(rx+.42)*(rx+.42)*.70+(ry+.36)*(ry+.36)*2.8+(rz-.83)*(rz-.83)*.80,d2=(rx-.70)*(rx-.70)*1.7+(ry-.15)*(ry-.15)*.37+(rz-.65)*(rz-.65)*.65,d3=(ry-.76)*(ry-.76)*5+(rz-.45)*(rz-.45)*.55;
      const spread=.14+roughness*roughness*1.65,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.7)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);
-     const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.16+.62*key+.18*fill+.26*rim+.13*sky;
-     const coat=glass?58:20,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*75+coat)+strip*(metal*42+coat*.5),edgeGlow=(sky*30+kick*49)*reflect;
+     const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.10+.75*key+.14*fill+.22*rim+.10*sky;
+     const coat=glass?58:20,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*108+coat)+strip*(metal*65+coat*.5),edgeGlow=(sky*30+kick*49)*reflect;
      if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=m.rgb[0]*materialTone+gloss*.86+edgeGlow*.8+finish.add+brush;data[j+1]=m.rgb[1]*materialTone+gloss*.96+edgeGlow*.90+finish.add+brush;data[j+2]=m.rgb[2]*materialTone+gloss*1.12+edgeGlow*1.34+finish.add+brush;}data[j+3]=255;
    }
  }
@@ -239,10 +241,12 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
  const radius=Math.max(1,Math.round(scale*.42)),wide=Math.max(radius+1,Math.round(scale*.92)),offsets=[-radius,radius,-radius*size,radius*size,-wide,wide,-wide*size,wide*size],soft=v=>v>222?222+33*(1-Math.exp(-(v-222)/33)):v;
  for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0,edgeCount=0;
  for(let k=0;k<offsets.length;k++){const other=depth[i+offsets[k]],weight=k<4?1:.34;if(other>-1e8){occlusion+=weight*clamp((other-z-.18)/2.2);edgeLight+=weight*clamp((z-other-.27)/1.9)}else if(k<4){edgeCount++;edgeLight+=.55}}
- const shadow=1-.17*Math.min(2.9,occlusion),highlight=Math.min(21,edgeLight*6.5),silhouette=1-edgeCount*.027;
+ const shadow=1-.20*Math.min(2.9,occlusion),highlight=Math.min(31,edgeLight*8.5),silhouette=1-edgeCount*.027;
  for(let c=0;c<3;c++)data[j+c]=soft((data[j+c]*shadow+highlight*(c===2?1:.85))*silhouette)
  }
- return data;
+ // Low-radius interior ion bounce: lighting only, never expands gameplay sprite alpha.
+  const rr=Math.max(1,Math.round(scale*.35));for(let y=rr;y<size-rr;y++)for(let x=rr;x<size-rr;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;let r=0,g=0,b=0,n=0;for(const o of [-rr,rr,-rr*size,rr*size,-1,1,-size,size]){const k=i+o;if(emission[k]){r+=data[k*4];g+=data[k*4+1];b+=data[k*4+2];n++}}if(n){const k=.045*Math.min(n,3);data[j]+=r/n*k;data[j+1]+=g/n*k;data[j+2]+=b/n*k}}
+  return data;
 }
 function renderAA(type,size=256,bank=0,levels={},view={}){const hi=renderShip(type,size*2,bank,levels,view),out=new Uint8ClampedArray(size*size*4),stride=size*2*4;for(let y=0;y<size;y++)for(let x=0;x<size;x++){let i=y*2*stride+x*8,offs=[i,i+4,i+stride,i+stride+4],a=0,r=0,g=0,b=0;for(const j of offs){const w=hi[j+3]/255;a+=w;r+=hi[j]*w;g+=hi[j+1]*w;b+=hi[j+2]*w}const v=(y*size+x)*4;if(a>0){out[v]=r/a;out[v+1]=g/a;out[v+2]=b/a;out[v+3]=a*255/4}}// Alpha-aware restrained detail recovery: preserve soft edges and never sharpen transparent margins.
  const raw=out.slice();for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){const j=(y*size+x)*4,neighbors=[j-4,j+4,j-size*4,j+size*4];if(raw[j+3]<250||neighbors.some(n=>raw[n+3]<245))continue;for(let c=0;c<3;c++){let avg=0;for(const n of neighbors)avg+=raw[n+c];avg*=.25;out[j+c]=raw[j+c]+clamp((raw[j+c]-avg)*.23,-9,9)}}return out}

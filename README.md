@@ -115,3 +115,10 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - 256px baked game cells (78% more source pixels than 192px), 512px fleet previews, and 1024px supersampled hangar inspection.
 - Two-scale depth relief and restrained alpha-aware detail recovery, brighter material separation, and polished edges.
 - Hangar slider preview settles to full detail; runtime ships remain pre-baked.
+
+
+### v0.23.0 - Neon Aerospace (local preview)
+- Seven redesigned original spacecraft: distinctive faceted aerospace silhouettes, joined armor bridges, machined vent details, recessed glass canopies, luminous engine cores and colored interior bounce lighting.
+- Kept the 171-cell 256px baked atlas and the 1024px hangar. Runtime mechanics, controls, collision geometry and upgrade rules remain unchanged.
+- Lower mesh complexity; tests check finite geometry, unit normals and seven distinct rasterized hulls rather than mandating a larger triangle count. Windows test source normalization handles CRLF.
+- Original procedural graphics; no network dependencies or downloaded art. Local preview only, not published.
