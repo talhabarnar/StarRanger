@@ -3,7 +3,7 @@
 "use strict";
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
 const materials={
- silver:{rgb:[164,184,201],metal:.82}, titanium:{rgb:[98,122,146],metal:.78}, graphite:{rgb:[44,57,78],metal:.45},
+ silver:{rgb:[188,207,221],metal:.88}, titanium:{rgb:[108,137,160],metal:.78}, graphite:{rgb:[34,45,64],metal:.45}, ceramic:{rgb:[213,224,229],metal:.38}, darkglass:{rgb:[18,77,114],metal:.85}, black:{rgb:[23,30,41],metal:.3}, brass:{rgb:[166,116,60],metal:.92}, redtrim:{rgb:[193,56,48],metal:.6}, jade:{rgb:[45,162,126],metal:.7},
  copper:{rgb:[180,100,56],metal:.70}, gold:{rgb:[219,158,70],metal:.83}, cyan:{rgb:[57,171,188],metal:.54},
  violet:{rgb:[149,89,174],metal:.64}, ice:{rgb:[149,242,255],emissive:true}, amber:{rgb:[255,182,81],emissive:true},
  rose:{rgb:[255,106,189],emissive:true}, navy:{rgb:[25,65,96],metal:.92}, white:{rgb:[230,243,250],emissive:true}
@@ -14,6 +14,8 @@ function model(type){
  function bevel(p,z,h,m,edge="graphite",inset=.15){let cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length;let lower=p.map(([x,y])=>[x,y,z]),top=p.map(([x,y])=>[mix(x,cx,inset),mix(y,cy,inset),z+h]);for(let i=0;i<p.length;i++){let k=(i+1)%p.length;tri(lower[i],lower[k],top[k],edge);tri(lower[i],top[k],top[i],edge);tri([cx,cy,z+h+.32],top[i],top[k],m)}}
  function sides(p,z,h,m,e,inset){for(let s of [-1,1])bevel(p.map(([x,y])=>[s*x,y]),z,h,m,e,inset)}
  function rect(x,y,w,h,z,d,m,e=m){bevel([[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],z,d,m,e,.16)}
+ function dome(x,y,rx,ry,z,h,m,edge){const n=16;let rings=[];for(let j=0;j<4;j++){const a=j*Math.PI/6,r=Math.cos(a),height=z+h*Math.sin(a);rings.push(Array.from({length:n},(_,i)=>{let ang=i*Math.PI*2/n;return [x+rx*r*Math.cos(ang),y+ry*r*Math.sin(ang),height]}))}for(let j=0;j<3;j++)for(let i=0;i<n;i++){const k=(i+1)%n;tri(rings[j][i],rings[j][k],rings[j+1][k],j===0?edge:m);if(j<2)tri(rings[j][i],rings[j+1][k],rings[j+1][i],j===0?edge:m)}}
+ function intake(x,y,rx,ry,z,lit){dome(x,y,rx,ry,z,.7,"black","titanium");for(let i=-1;i<=1;i++)rect(x+i*rx*.43,y,rx*.16,ry*1.15,z+.8,.22,i===0?lit:"graphite")}
  const isPlayer=type==="player", kind=isPlayer?-1:Number(type);
  const light=isPlayer||kind===0?"ice":kind===1?"amber":"rose";
  const accent=isPlayer?"cyan":kind===0?"cyan":kind===1?"copper":"violet";
@@ -31,7 +33,13 @@ function model(type){
   sides([[9,-9],[13,-5],[26,8],[25,11],[11,1]],5,1.1,"navy","titanium",.07);
   sides([[12,1],[22,8],[20,10],[13,6]],6.2,.65,"silver","graphite",.10);
   sides([[14,16],[17,17],[19,21],[16,23]],5.1,.85,"gold","graphite",.10);
+  sides([[7,-17],[10,-11],[13,-7],[10,0],[7,-3]],3,2.8,"ceramic","titanium",.10);
+  sides([[22,8],[30,12],[30,17],[27,21],[25,16]],2,2.3,"redtrim","graphite",.10);
+  sides([[9,12],[12,15],[12,22],[9,25]],6,2.8,"titanium","graphite",.10);
+  dome(0,-6,4.3,9.2,10.3,4.2,"darkglass","navy");
+  rect(-1.7,-8,1.0,6.0,14.0,.24,"ice");
   for(let s of [-1,1]){
+    intake(s*16,10,2.6,5.2,7.0,"ice");
     rect(s*21,13,3.2,5,6.0,.3,light);
     for(let j=0;j<3;j++)rect(s*(13+j*2),6+j*1.7,1.05,3.3,6.1,.18,"graphite");
     rect(s*6,15,1.2,4,8.3,.2,"gold");
@@ -44,7 +52,10 @@ function model(type){
   bevel([[0,-11],[4,-4],[3,6],[0,10],[-3,6],[-4,-4]],7.3,2.6,"cyan","navy",.10);
   sides([[11,-16],[17,-12],[16,-8],[11,-10]],4.4,.75,"navy","graphite",.10);
   sides([[10,7],[14,4],[12,12],[9,14]],5.1,.6,"ice","cyan",.12);
-  rect(0,-3,3.7,3.4,9.8,.25,light);
+  sides([[6,-12],[9,-21],[17,-18],[19,-11],[13,-8]],1.5,2.1,"jade","navy",.10);
+  sides([[15,-6],[20,-4],[18,6],[14,9],[13,2]],3.5,1.5,"silver","graphite",.09);
+  dome(0,-2,3.9,6.8,9,2.6,"darkglass","cyan");
+  rect(0,-3,3.7,3.4,11.7,.25,light);
   for(let s of [-1,1]){rect(s*13,-4,2.3,4.6,6.2,.25,light);rect(s*10,6,1.2,3.0,6.2,.22,"graphite")}
  }else if(kind===1){
   sides([[5,-8],[14,-19],[23,-19],[26,-9],[24,12],[15,18],[8,9]],1,4,"copper","graphite",.10);
@@ -56,7 +67,11 @@ function model(type){
   bevel([[0,-7],[4,-3],[3,4],[-3,4],[-4,-3]],10.2,1.0,"gold","copper",.1);
   sides([[23,-17],[26,-9],[24,0],[21,-6]],4.3,1.1,"graphite","copper",.07);
   sides([[12,8],[15,11],[15,17],[10,14]],6.2,1.2,"gold","copper",.10);
-  rect(0,0,4,4,11.4,.3,light);
+  sides([[12,-18],[20,-24],[25,-22],[26,-16],[21,-12],[14,-14]],1.2,4.2,"brass","graphite",.11);
+  sides([[17,-9],[24,-10],[24,-3],[18,0]],7,1.7,"copper","gold",.15);
+  dome(0,-2,4.4,7.8,10.8,2.5,"darkglass","copper");
+  rect(0,0,3.1,3.7,13.4,.3,light);
+  for(let s of [-1,1])intake(s*20,5,3.2,4.2,9,"amber");
   for(let s of [-1,1]){rect(s*19,5,1.8,5.2,8.9,.3,light);for(let j=0;j<3;j++)rect(s*(12+j*2),-10+j,1.0,3.2,7.1,.18,"graphite")}
  }else{
   sides([[6,-8],[10,-22],[19,-25],[25,-18],[26,-4],[23,9],[14,20],[7,15]],1.2,4.1,"titanium","graphite",.11);
@@ -69,13 +84,17 @@ function model(type){
   bevel([[0,-5],[3,-1],[3,4],[0,7],[-3,4],[-3,-1]],13.6,.8,light,"violet",.08);
   sides([[19,-24],[25,-18],[24,-12],[21,-18]],5.6,1.2,"gold","graphite",.10);
   sides([[12,10],[17,12],[15,19],[9,17]],7.9,.8,"violet","navy",.09);
-  for(let s of [-1,1]){rect(s*19,-13,3,5,8.1,.8,light);rect(s*17,7,4.2,1.5,8.6,.25,light);for(let j=0;j<3;j++)rect(s*(13+j*2),1+j,1.0,3.3,8.6,.22,"graphite")}
+  sides([[9,-18],[15,-27],[21,-26],[24,-20],[17,-16]],2,3.8,"violet","graphite",.10);
+  sides([[16,-3],[24,-6],[26,-1],[23,7],[17,8]],6.2,2.8,"navy","silver",.14);
+  dome(0,0,5.0,7.7,13,3.0,"darkglass","violet");
+  rect(0,-1,2,4,16.2,.4,"rose");
+  for(let s of [-1,1]){intake(s*19,1,3.3,5.1,9.1,"rose");rect(s*19,-13,3,5,8.1,.8,light);rect(s*17,7,4.2,1.5,8.6,.25,light);for(let j=0;j<3;j++)rect(s*(13+j*2),1+j,1.0,3.3,8.6,.22,"graphite")}
  }
  return tris;
 }
 function renderShip(type,size=320,bank=0){
  const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);const turn=([x,y,z])=>[x*cs+(z-6)*sn,y,-x*sn+(z-6)*cs+6];const tris=model(type).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
- const scale=size/80,center=size/2;
+ const scale=size/80,center=size/2,emission=new Uint8Array(size*size);
  const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
  for(let t of tris){
    const a=t.a,b=t.b,c=t.c,m=t.m;
@@ -83,14 +102,17 @@ function renderShip(type,size=320,bank=0){
    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
    if(nz<0){nx=-nx;ny=-ny;nz=-nz}const norm=Math.hypot(nx,ny,nz)||1;nx/=norm;ny/=norm;nz/=norm;
    const key=clamp(nx*-.45+ny*-.47+nz*.76),rim=clamp(nx*.7+ny*.35+nz*.3),spec=Math.pow(clamp(nx*-.25+ny*-.26+nz*.93),18)*m.metal||0;
-   const shade=.28+.67*key+.17*rim, pa=[a[0]*scale+center,a[1]*scale+center],pb=[b[0]*scale+center,b[1]*scale+center],pc=[c[0]*scale+center,c[1]*scale+center],area=edge(pa,pb,pc[0],pc[1]);if(Math.abs(area)<.000001)continue;
+   const shade=.24+.69*key+.21*rim, pa=[a[0]*scale+center,a[1]*scale+center],pb=[b[0]*scale+center,b[1]*scale+center],pc=[c[0]*scale+center,c[1]*scale+center],area=edge(pa,pb,pc[0],pc[1]);if(Math.abs(area)<.000001)continue;
    let x0=Math.max(0,Math.floor(Math.min(pa[0],pb[0],pc[0]))),x1=Math.min(size-1,Math.ceil(Math.max(pa[0],pb[0],pc[0]))),y0=Math.max(0,Math.floor(Math.min(pa[1],pb[1],pc[1]))),y1=Math.min(size-1,Math.ceil(Math.max(pa[1],pb[1],pc[1])));
-   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const wa=edge(pb,pc,x+.5,y+.5)/area,wb=edge(pc,pa,x+.5,y+.5)/area,wc=1-wa-wb;if(wa<0||wb<0||wc<0)continue;let z=wa*a[2]+wb*b[2]+wc*c[2],i=y*size+x;if(z<=depth[i])continue;depth[i]=z;let j=i*4;
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const wa=edge(pb,pc,x+.5,y+.5)/area,wb=edge(pc,pa,x+.5,y+.5)/area,wc=1-wa-wb;if(wa<0||wb<0||wc<0)continue;let z=wa*a[2]+wb*b[2]+wc*c[2],i=y*size+x;if(z<=depth[i])continue;depth[i]=z;emission[i]=m.emissive?1:0;let j=i*4;
      let grain=((((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%23)/23-.5)*5,brushed=Math.sin((x*.35+y*1.7))*1.7;
-     let tone=m.emissive?1:shade;
-     data[j]=m.rgb[0]*tone+spec*83+grain+brushed;data[j+1]=m.rgb[1]*tone+spec*92+grain+brushed;data[j+2]=m.rgb[2]*tone+spec*105+grain+brushed;data[j+3]=255;
+     let tone=m.emissive?1:shade;const reflected=clamp(.35+.65*nx+.28*ny);const band=m.emissive?0:(m.metal||0)*Math.pow(clamp(1-Math.abs(ny+.3)*2),2)*12;
+     data[j]=m.rgb[0]*tone+spec*83+grain+brushed+band+reflected*4;data[j+1]=m.rgb[1]*tone+spec*92+grain+brushed+band+reflected*8;data[j+2]=m.rgb[2]*tone+spec*105+grain+brushed+band+reflected*14;data[j+3]=255;
    }
  }
+ // Screen-space contact shadows and edge highlights at armor steps.
+ const radius=Math.max(1,Math.round(scale*.55));
+ for(let y=radius;y<size-radius;y++)for(let x=radius;x<size-radius;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0;for(const off of [-radius,radius,-radius*size,radius*size]){const other=depth[i+off];if(other>-1e8){occlusion+=clamp((other-z-0.25)/2.6);edgeLight+=clamp((z-other-.36)/2.4)}else edgeLight+=.45}const shadow=1-.13*Math.min(2.8,occlusion),highlight=Math.min(22,edgeLight*8);for(let c=0;c<3;c++)data[j+c]=data[j+c]*shadow+highlight*(c===2?1:.82)}
  return data;
 }
 function spriteCanvas(doc,type,bank=0){const s=320,cv=doc.createElement("canvas");cv.width=cv.height=s;const ctx=cv.getContext("2d"),im=ctx.createImageData(s,s);im.data.set(renderShip(type,s,bank));ctx.putImageData(im,0,0);return cv}

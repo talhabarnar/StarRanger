@@ -59,3 +59,6 @@ Real mesh banking poses cached at -24, -12, 0, 12, 24 degrees. Player steering a
 
 ### Version 0.7.0 - Nebula Forge
 Four procedural planetary surface styles, secondary moons, richer nebula filaments and dust shadows. Additional original mesh armor and emissive details across all four ships, star trails and capped spinning metallic explosion debris. Original mechanics retained.
+
+### Version 0.8.0 - Chrome Vanguard
+Redesigned ship armor silhouettes, domed glass cockpits, recessed intakes, metallic finish, depth-based contact shading and enemy engine trails. Enemy nose orientation now faces the player, including during dives. Controls and hitboxes unchanged.
