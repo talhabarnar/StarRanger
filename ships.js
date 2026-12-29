@@ -11,15 +11,16 @@ const materials={
 function profile(levels={}){const tier=(v,max)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));return {damage:tier(levels.damage,3),fire:tier(levels.fire,3),speed:tier(levels.speed,3),spread:tier(levels.spread,2),shield:tier(levels.shield,3),hull:tier(levels.hull,3)}}
 function model(type,levels={}){
  const tris=[];
- const tri=(a,b,c,m)=>tris.push({a,b,c,m:materials[m]});
+ const tri=(a,b,c,m,n=null)=>tris.push({a,b,c,m:materials[m],n});
  function bevel(p,z,h,m,edge="graphite",inset=.15){let cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length;let lower=p.map(([x,y])=>[x,y,z]),top=p.map(([x,y])=>[mix(x,cx,inset),mix(y,cy,inset),z+h]);for(let i=0;i<p.length;i++){let k=(i+1)%p.length;tri(lower[i],lower[k],top[k],edge);tri(lower[i],top[k],top[i],edge);tri([cx,cy,z+h+.32],top[i],top[k],m)}}
  function sides(p,z,h,m,e,inset){for(let s of [-1,1])bevel(p.map(([x,y])=>[s*x,y]),z,h,m,e,inset)}
  function rect(x,y,w,h,z,d,m,e=m){bevel([[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],z,d,m,e,.16)}
- function dome(x,y,rx,ry,z,h,m,edge){const n=16;let rings=[];for(let j=0;j<4;j++){const a=j*Math.PI/6,r=Math.cos(a),height=z+h*Math.sin(a);rings.push(Array.from({length:n},(_,i)=>{let ang=i*Math.PI*2/n;return [x+rx*r*Math.cos(ang),y+ry*r*Math.sin(ang),height]}))}for(let j=0;j<3;j++)for(let i=0;i<n;i++){const k=(i+1)%n;tri(rings[j][i],rings[j][k],rings[j+1][k],j===0?edge:m);if(j<2)tri(rings[j][i],rings[j+1][k],rings[j+1][i],j===0?edge:m)}}
+ function dome(x,y,rx,ry,z,h,m,edge){const n=24,steps=4,rings=[],normals=[];for(let j=0;j<=steps;j++){const a=j*Math.PI/(2*steps),r=Math.cos(a),height=z+h*Math.sin(a);rings.push(Array.from({length:n},(_,i)=>{const ang=i*Math.PI*2/n;return [x+rx*r*Math.cos(ang),y+ry*r*Math.sin(ang),height]}));normals.push(Array.from({length:n},(_,i)=>{const ang=i*Math.PI*2/n,v=[r*Math.cos(ang)/rx,r*Math.sin(ang)/ry,Math.sin(a)/Math.max(.1,h)],l=Math.hypot(...v)||1;return v.map(q=>q/l)}))}for(let j=0;j<steps;j++)for(let i=0;i<n;i++){const k=(i+1)%n,mat=j===0?edge:m;tri(rings[j][i],rings[j][k],rings[j+1][k],mat,[normals[j][i],normals[j][k],normals[j+1][k]]);if(j<steps-1)tri(rings[j][i],rings[j+1][k],rings[j+1][i],mat,[normals[j][i],normals[j+1][k],normals[j+1][i]])}}
  function intake(x,y,rx,ry,z,lit){dome(x,y,rx,ry,z,.7,"black","titanium");for(let i=-1;i<=1;i++)rect(x+i*rx*.43,y,rx*.16,ry*1.15,z+.8,.22,i===0?lit:"graphite")}
  function engine(x,y,rx,ry,z,m,lit){bevel(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return [x+rx*Math.cos(a),y+ry*Math.sin(a)]}),z,1.7,m,"graphite",.08);dome(x,y,rx*.67,ry*.62,z+1.75,.65,"black","titanium");dome(x,y,rx*.30,ry*.42,z+2.45,.52,lit,"navy"); for(const d of [-1,1])rect(x+d*rx*.75,y,rx*.18,ry*.6,z+1.9,.15,"silver")}
  const isPlayer=type==="player", alt=String(type).endsWith("-alt"),kind=isPlayer?-1:parseInt(type,10);
  const light=isPlayer||kind===0?"ice":kind===1?"amber":"rose";
+ function hostileDetail(){if(isPlayer)return;const hue=kind===0?"ice":kind===1?"amber":"rose",metal=kind===0?"titanium":kind===1?"brass":"silver";for(const d of [-1,1]){const x=kind===0?9:kind===1?12:13,y=kind===0?7:kind===1?9:10;rect(d*x,y,1.3,3,kind===0?7:9,.2,hue);for(let k=0;k<3;k++)dome(d*(x+k*1.55),y-2+k*.52,.55,.55,kind===0?6.9:8.7,.25,metal,"graphite")}if(kind===2){rect(0,-17,1,4,14.2,.25,hue)}if(kind===1){rect(0,12,2.3,1.4,11,.25,hue)}}
  const accent=isPlayer?"cyan":kind===0?"cyan":kind===1?"copper":"violet";
  if(alt){
   if(kind===0){ // Manta: flattened swept crescent with turquoise sensor veins.
@@ -51,7 +52,7 @@ function model(type,levels={}){
    dome(0,8,4.2,5,13.4,2.2,"rose","navy");
    for(const d of [-1,1]){engine(d*9,20,3.9,6.8,7.7,"violet","rose");engine(d*21,1,3.3,4.8,8,"navy","rose");dome(d*20,-17,3.1,6.7,9,1.8,"violet","silver");for(let j=0;j<3;j++)rect(d*(13+j*2),-13+j*2,1.2,3.1,9.1,.3,"rose")}
   }
-  return tris;
+  hostileDetail();return tris;
  }
  if(isPlayer){
   sides([[4,-11],[10,-8],[29,11],[28,19],[20,23],[9,11]],1,3,"titanium","graphite",.12);
@@ -155,10 +156,10 @@ function model(type,levels={}){
   if(u.shield){for(const d of [-1,1]){dome(d*13,1,2.9,4.0,7.1,1.6,"violet","navy");rect(d*13,.5,1.3,3.2,8.9,.25,"rose");if(u.shield>=2)rect(d*27,12,2.2,4.1,7.2,.5,"rose")}}
   if(u.hull){sides([[6,-6],[10,-2],[13,9],[10,14],[7,9]],7.6,1.2+u.hull*.4,"ceramic","titanium",.09);for(const d of [-1,1])for(let j=0;j<u.hull;j++)rect(d*(7+j*1.8),11-j,1.3,2.6,10.5,.24,"gold")}
  }
- return tris;
+ hostileDetail();return tris;
 }
 function renderShip(type,size=320,bank=0,levels={},view={}){
- const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),p=clamp(Number(view.pitch)||0,-38,38)*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),yaw=(Number(view.yaw)||0)*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw);const turn=([x,y,z])=>{let xx=x*cs+(z-6)*sn,zz=-x*sn+(z-6)*cs,yy=y*cp-zz*sp;zz=y*sp+zz*cp;return [xx*cy-yy*sy,xx*sy+yy*cy,zz+6]};const tris=model(type,levels).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
+ const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),p=clamp(Number(view.pitch)||0,-38,38)*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),yaw=(Number(view.yaw)||0)*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw);const turn=([x,y,z])=>{let xx=x*cs+(z-6)*sn,zz=-x*sn+(z-6)*cs,yy=y*cp-zz*sp;zz=y*sp+zz*cp;return [xx*cy-yy*sy,xx*sy+yy*cy,zz+6]};const normalTurn=n=>{const q=turn([n[0],n[1],n[2]+6]);return [q[0],q[1],q[2]-6]};const tris=model(type,levels).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m,n:t.n?t.n.map(normalTurn):null,src:[t.a,t.b,t.c]})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
  const scale=size/(view.inspect?92:80),center=size/2,emission=new Uint8Array(size*size);
  const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
  for(let t of tris){
@@ -166,13 +167,13 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
    if(nz<0){nx=-nx;ny=-ny;nz=-nz}const norm=Math.hypot(nx,ny,nz)||1;nx/=norm;ny/=norm;nz/=norm;
-   const key=clamp(nx*-.45+ny*-.47+nz*.76),rim=clamp(nx*.7+ny*.35+nz*.3),spec=Math.pow(clamp(nx*-.25+ny*-.26+nz*.93),18)*m.metal||0;
+   const key=clamp(nx*-.45+ny*-.47+nz*.76),rim=clamp(nx*.7+ny*.35+nz*.3),spec=Math.pow(clamp(nx*-.25+ny*-.26+nz*.93),18)*(m.metal||0);
    const envSpec=(m.metal||0)*Math.pow(clamp(.5+.5*Math.sin(nx*3.8+ny*2.7+nz*1.2)),5)*.18;const fresnel=(m.metal||0)*Math.pow(1-clamp(nz),4)*.35;const softFill=clamp(nx*.62+ny*-.58+nz*.29)*.19;const shade=.22+.67*key+.18*rim+envSpec+softFill, pa=[a[0]*scale+center,a[1]*scale+center],pb=[b[0]*scale+center,b[1]*scale+center],pc=[c[0]*scale+center,c[1]*scale+center],area=edge(pa,pb,pc[0],pc[1]);if(Math.abs(area)<.000001)continue;
    let x0=Math.max(0,Math.floor(Math.min(pa[0],pb[0],pc[0]))),x1=Math.min(size-1,Math.ceil(Math.max(pa[0],pb[0],pc[0]))),y0=Math.max(0,Math.floor(Math.min(pa[1],pb[1],pc[1]))),y1=Math.min(size-1,Math.ceil(Math.max(pa[1],pb[1],pc[1])));
    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const wa=edge(pb,pc,x+.5,y+.5)/area,wb=edge(pc,pa,x+.5,y+.5)/area,wc=1-wa-wb;if(wa<0||wb<0||wc<0)continue;let z=wa*a[2]+wb*b[2]+wc*c[2],i=y*size+x;if(z<=depth[i])continue;depth[i]=z;emission[i]=m.emissive?1:0;let j=i*4;
-     let grain=((((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0)%23)/23-.5)*5,brushed=Math.sin((x*.35+y*1.7))*1.7;
-     let tone=m.emissive?1:shade;const shine=m.emissive?0:fresnel*45;const reflected=clamp(.35+.65*nx+.28*ny);const band=m.emissive?0:(m.metal||0)*Math.pow(clamp(1-Math.abs(ny+.3)*2),2)*12;
-     data[j]=m.rgb[0]*tone+spec*83+grain+brushed+band+reflected*4+shine*.55;data[j+1]=m.rgb[1]*tone+spec*92+grain+brushed+band+reflected*8+shine*.85;data[j+2]=m.rgb[2]*tone+spec*105+grain+brushed+band+reflected*14+shine;data[j+3]=255;
+     const sx=wa*t.src[0][0]+wb*t.src[1][0]+wc*t.src[2][0],sy=wa*t.src[0][1]+wb*t.src[1][1]+wc*t.src[2][1];let grain=((((Math.imul(Math.floor(sx*9),73856093)^Math.imul(Math.floor(sy*9),19349663))>>>0)%23)/23-.5)*5,brushed=Math.sin(sx*1.8+sy*10)*1.3;let px=nx,py=ny,pz=nz,localShade=shade,localSpec=spec,localFresnel=fresnel;if(t.n){px=wa*t.n[0][0]+wb*t.n[1][0]+wc*t.n[2][0];py=wa*t.n[0][1]+wb*t.n[1][1]+wc*t.n[2][1];pz=wa*t.n[0][2]+wb*t.n[1][2]+wc*t.n[2][2];const l=Math.hypot(px,py,pz)||1;px/=l;py/=l;pz/=l;if(pz<0){px=-px;py=-py;pz=-pz}const lk=clamp(px*-.45+py*-.47+pz*.76),lr=clamp(px*.7+py*.35+pz*.3);localShade=.22+.67*lk+.18*lr+.19*clamp(px*.62+py*-.58+pz*.29);localSpec=(m.metal||0)*Math.pow(clamp(px*-.25+py*-.26+pz*.93),m===materials.darkglass?34:20);localFresnel=(m.metal||0)*Math.pow(1-clamp(pz),4)*.35}
+     let tone=m.emissive?1:localShade;const shine=m.emissive?0:localFresnel*49;const reflected=clamp(.35+.65*px+.28*py);const band=m.emissive?0:(m.metal||0)*Math.pow(clamp(1-Math.abs(py+.3)*2),2)*12;const clearcoat=m===materials.darkglass?localSpec*65:0;
+     data[j]=m.rgb[0]*tone+localSpec*83+grain+brushed+band+reflected*4+shine*.55+clearcoat;data[j+1]=m.rgb[1]*tone+localSpec*92+grain+brushed+band+reflected*8+shine*.85+clearcoat;data[j+2]=m.rgb[2]*tone+localSpec*105+grain+brushed+band+reflected*14+shine+clearcoat;data[j+3]=255;
    }
  }
  // Screen-space contact shadows and edge highlights at armor steps.

@@ -77,3 +77,6 @@ Curved hull armor, vent lips, metallic rim reflections and additional sculpted d
 
 ### Version 0.12.0 - Rogue Armada
 Three new original enemy hull variants: Manta Scout, Bastion Corsair and Wraith Overseer. They spawn mixed with the original three classes in randomized formations, with distinct geometry, materials and engine positions. The hangar now contains seven models, including all six enemy hulls. Class HP, scores and hitboxes remain unchanged.
+
+### Version 0.13.0 - Chrome Raiders
+Smooth interpolated surface normals across rounded domes, 24-segment curved mesh detail, clearer cockpit specular reflections, stable model-space brushed metal grain, extra enemy sensor lights and fasteners. Hangar resolution increased to 768px. Six enemy hulls remain gameplay-compatible.
