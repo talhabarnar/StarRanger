@@ -68,3 +68,6 @@ Distinct swept-wing interceptor, Scout delta fins, Corsair heavy engine nacelles
 
 ### Version 0.9.1
 Versioned asset URLs prevent stale browser caches from mixing old and new game files.
+
+### Version 0.10.0 - Modular Ascension
+Six installed upgrades visibly alter the Ranger model: core, pulse accelerator, thrusters, extra beam emitters, shield emitters and hull reinforcement. The dossier updates after each upgrade. Energy exhaust, projectile color and shield ring segments reflect installed systems. Visual tiers are capped independently from gameplay to keep caching bounded.

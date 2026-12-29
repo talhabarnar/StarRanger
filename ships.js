@@ -8,7 +8,8 @@ const materials={
  violet:{rgb:[149,89,174],metal:.64}, ice:{rgb:[149,242,255],emissive:true}, amber:{rgb:[255,182,81],emissive:true},
  rose:{rgb:[255,106,189],emissive:true}, navy:{rgb:[25,65,96],metal:.92}, white:{rgb:[230,243,250],emissive:true}
 };
-function model(type){
+function profile(levels={}){const tier=(v,max)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));return {damage:tier(levels.damage,3),fire:tier(levels.fire,3),speed:tier(levels.speed,3),spread:tier(levels.spread,2),shield:tier(levels.shield,3),hull:tier(levels.hull,3)}}
+function model(type,levels={}){
  const tris=[];
  const tri=(a,b,c,m)=>tris.push({a,b,c,m:materials[m]});
  function bevel(p,z,h,m,edge="graphite",inset=.15){let cx=p.reduce((a,v)=>a+v[0],0)/p.length,cy=p.reduce((a,v)=>a+v[1],0)/p.length;let lower=p.map(([x,y])=>[x,y,z]),top=p.map(([x,y])=>[mix(x,cx,inset),mix(y,cy,inset),z+h]);for(let i=0;i<p.length;i++){let k=(i+1)%p.length;tri(lower[i],lower[k],top[k],edge);tri(lower[i],top[k],top[i],edge);tri([cx,cy,z+h+.32],top[i],top[k],m)}}
@@ -109,10 +110,18 @@ function model(type){
   rect(0,-1,2,4,16.2,.4,"rose");
   for(let s of [-1,1]){intake(s*19,1,3.3,5.1,9.1,"rose");rect(s*19,-13,3,5,8.1,.8,light);rect(s*17,7,4.2,1.5,8.6,.25,light);for(let j=0;j<3;j++)rect(s*(13+j*2),1+j,1.0,3.3,8.6,.22,"graphite")}
  }
+ if(isPlayer){const u=profile(levels);
+  if(u.damage){for(const d of [-1,1]){rect(d*5.5,-17,1.8+u.damage*.5,8,8,1.7,"titanium","graphite");rect(d*5.5,-18,1.3,4.5,10,.35,u.damage>=3?"rose":u.damage>=2?"amber":"ice")}dome(0,8,3.7,4.7,9.1,1.9,u.damage>=3?"rose":u.damage>=2?"amber":"ice","navy")}
+  if(u.fire){sides([[12,1],[18,3],[20,7],[15,8]],7.2,1.2,"copper","graphite",.07);for(const d of [-1,1])for(let i=0;i<u.fire;i++)rect(d*(14+i*1.6),4+i,1.1,2.6,8.6,.25,"amber")}
+  if(u.speed){sides([[18,12],[24,14],[24,23],[20,27],[17,20]],2.5,4,"navy","titanium",.12);for(const d of [-1,1])engine(d*20,21.4,3.2+u.speed*.25,4.5,6.8,"silver","ice")}
+  if(u.spread){for(const d of [-1,1]){rect(d*16,-7,3.0,12,3.4,3.1,"titanium","graphite");rect(d*16,-13,2.0,3.8,6.6,.5,"ice");if(u.spread>1){rect(d*25,2,2.8,11,4.3,2.3,"ceramic","navy");rect(d*25,-3,1.9,4,6.8,.3,"ice")}}}
+  if(u.shield){for(const d of [-1,1]){dome(d*13,1,2.9,4.0,7.1,1.6,"violet","navy");rect(d*13,.5,1.3,3.2,8.9,.25,"rose");if(u.shield>=2)rect(d*27,12,2.2,4.1,7.2,.5,"rose")}}
+  if(u.hull){sides([[6,-6],[10,-2],[13,9],[10,14],[7,9]],7.6,1.2+u.hull*.4,"ceramic","titanium",.09);for(const d of [-1,1])for(let j=0;j<u.hull;j++)rect(d*(7+j*1.8),11-j,1.3,2.6,10.5,.24,"gold")}
+ }
  return tris;
 }
-function renderShip(type,size=320,bank=0){
- const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);const turn=([x,y,z])=>[x*cs+(z-6)*sn,y,-x*sn+(z-6)*cs+6];const tris=model(type).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
+function renderShip(type,size=320,bank=0,levels={}){
+ const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);const turn=([x,y,z])=>[x*cs+(z-6)*sn,y,-x*sn+(z-6)*cs+6];const tris=model(type,levels).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
  const scale=size/80,center=size/2,emission=new Uint8Array(size*size);
  const edge=(a,b,x,y)=>(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
  for(let t of tris){
@@ -134,7 +143,7 @@ function renderShip(type,size=320,bank=0){
  for(let y=radius;y<size-radius;y++)for(let x=radius;x<size-radius;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0;for(const off of [-radius,radius,-radius*size,radius*size]){const other=depth[i+off];if(other>-1e8){occlusion+=clamp((other-z-0.25)/2.6);edgeLight+=clamp((z-other-.36)/2.4)}else edgeLight+=.45}const shadow=1-.13*Math.min(2.8,occlusion),highlight=Math.min(22,edgeLight*8);for(let c=0;c<3;c++)data[j+c]=data[j+c]*shadow+highlight*(c===2?1:.82)}
  return data;
 }
-function spriteCanvas(doc,type,bank=0){const s=320,cv=doc.createElement("canvas");cv.width=cv.height=s;const ctx=cv.getContext("2d"),im=ctx.createImageData(s,s);im.data.set(renderShip(type,s,bank));ctx.putImageData(im,0,0);return cv}
-const api={renderShip,spriteCanvas,model};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyShips=api;
+function spriteCanvas(doc,type,bank=0,levels={}){const s=320,cv=doc.createElement("canvas");cv.width=cv.height=s;const ctx=cv.getContext("2d"),im=ctx.createImageData(s,s);im.data.set(renderShip(type,s,bank,levels));ctx.putImageData(im,0,0);return cv}
+const api={renderShip,spriteCanvas,model,profile};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyShips=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
 
