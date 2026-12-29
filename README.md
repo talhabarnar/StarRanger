@@ -2,6 +2,12 @@
 
 **Save your galaxy. Bring peace again.**
 
+## [PLAY NOW - Web Playable](https://talhabarnar.github.io/StarRanger/)
+
+Play instantly in your browser, no download or installation required.
+
+[Download the offline game (ZIP)](https://github.com/talhabarnar/StarRanger/releases/latest)
+
 An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. All game graphics are drawn with original Canvas vector shapes. No external assets, ROMs, dependencies, or copied game code. Original procedural Web Audio effects are generated at play time.
 
 ## Story
@@ -10,7 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-Open `index.html` directly in a modern browser. No build or installation required. The game also works as a static GitHub Pages site.
+**[Play StarRanger online](https://talhabarnar.github.io/StarRanger/)** - launch the game directly in your browser.
+
+For offline play, download the latest release ZIP, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
