@@ -117,8 +117,13 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Hangar slider preview settles to full detail; runtime ships remain pre-baked.
 
 
-### v0.23.0 - Neon Aerospace (local preview)
+### v0.23.0 - Neon Aerospace
 - Seven redesigned original spacecraft: distinctive faceted aerospace silhouettes, joined armor bridges, machined vent details, recessed glass canopies, luminous engine cores and colored interior bounce lighting.
 - Kept the 171-cell 256px baked atlas and the 1024px hangar. Runtime mechanics, controls, collision geometry and upgrade rules remain unchanged.
 - Lower mesh complexity; tests check finite geometry, unit normals and seven distinct rasterized hulls rather than mandating a larger triangle count. Windows test source normalization handles CRLF.
-- Original procedural graphics; no network dependencies or downloaded art. Local preview only, not published.
+- Original procedural graphics; no network dependencies or downloaded art. Published on GitHub Pages.
+
+### v0.24.0 - Orbital Chrome
+- Seven class-matched laminated skins, painted serial markings, inset metal panels and recessed light rails with a brighter optical finish.
+- Cached higher resolution animated ion plume with four shock nodes and corrected nozzle locations; no additional mesh rendering on the animation loop.
+- Orbital inspection hangar receives a technical-grid showroom. Existing gameplay, collision, upgrades and progression are unchanged.

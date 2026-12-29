@@ -10,6 +10,21 @@ const materials={
 };
 function profile(levels={}){const tier=(v,max)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));return {damage:tier(levels.damage,3),fire:tier(levels.fire,3),speed:tier(levels.speed,3),spread:tier(levels.spread,2),shield:tier(levels.shield,3),hull:tier(levels.hull,3)}}
 function hullFinish(x,y,z,m,type,wear=0){if(m.emissive||m===materials.darkglass)return {tone:1,add:0};const ax=Math.abs(x),metal=m.metal||0,fract=v=>v-Math.floor(v),hash=(a,b)=>((Math.imul(a,374761393)^Math.imul(b,668265263))>>>0)/4294967295;const rough=hash(Math.floor(x*8.1),Math.floor(y*8.1)),grain=Math.sin(y*20.4+x*.33)*.5+.5,panel=.5+.27*Math.sin(x*.24+y*.15)+.16*Math.cos(y*.31-x*.08),top=clamp((z-1)/6);let mod=1+(panel-.5)*(.065+.03*metal)*top,add=(rough-.5)*2.6+(grain-.5)*2.2*metal;const seam=Math.min(fract((ax+.32+Math.sin(y*.14)*.7)/7.2),1-fract((ax+.32+Math.sin(y*.14)*.7)/7.2));const cross=Math.min(fract((y+2.3+.035*ax*ax)/10.4),1-fract((y+2.3+.035*ax*ax)/10.4));if(ax>6&&top>.4&&m!==materials.black&&m!==materials.graphite){const line=Math.max(clamp(1-seam/.034),clamp(1-cross/.028)*.6);mod-=line*.23;add+=clamp(1-Math.abs(seam-.055)/.023)*5.6;const boltX=fract((ax+.7)/7.2)-.5,boltY=fract((y+1.9)/10.4)-.5;const rivet=Math.hypot(boltX*7.2,boltY*10.4);mod-=clamp(1-rivet/.27)*.20;add+=clamp(1-Math.abs(rivet-.29)/.13)*6*metal}const strip=fract((ax+y*.32+28)*.16);if(type!=="player"&&ax>15&&ax<28&&y>-6&&y<8&&m!==materials.navy&&m!==materials.black&&m!==materials.graphite&&strip>.64)mod*=.84;const edgeWear=clamp((ax-12)/18)*clamp((rough-.78)*5);add+=edgeWear*11*metal;if(wear>0){const d1=Math.hypot((x-14)*.83,(y-7)*1.22),d2=Math.hypot((x+17)*1.1,(y+5)*.85),scar=clamp(1-d1/8.4)+(wear>1?clamp(1-d2/9.2):0);mod*=1-clamp(scar)*(.45+wear*.09);add+=scar*rough*17;const scratches=fract(x*1.4+y*.31);if(scar>.12&&scratches>.91)add+=20*scar}return {tone:mod,add}}
+// Serial stencil and contrasting paint are bonded to model-space hull coordinates.
+const stencilDigits=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001010010010","111101111101111","111101111001111"];
+function stencilAt(x,y,n){const xx=Math.floor(x*1.65),yy=Math.floor(y*1.65);return yy>=0&&yy<5&&xx>=0&&xx<3&&stencilDigits[n][yy*3+xx]==="1"}
+function livery(x,y,z,m,type){
+ if(z<3.7||m===materials.black||m===materials.graphite||m===materials.darkglass||m.emissive)return null;
+ const k=type==="player"?-1:parseInt(type,10),alt=String(type).endsWith("-alt"),ax=Math.abs(x);
+ let mark=false,paint=0;
+ if(k===-1){if(ax>19&&ax<31&&y>-2&&y<8)paint=clamp(1-Math.abs(y-(ax*.45-9.5))/1.8)*.90;mark=x>18&&x<23&&stencilAt(x-20,y-.4,7)}
+ else if(k===0){if(ax>11&&ax<(alt?29:19)&&y>-12&&y<-7)paint=clamp(1-Math.abs(y+9.6)/1.3)*.75;mark=x>11&&x<15&&stencilAt(x-12,y+7,alt?2:1)}
+ else if(k===1){if(ax>19&&ax<27&&y>-16&&y<-7)paint=clamp(1-Math.abs(y+12)/1.6)*.68;mark=x>21&&x<25&&stencilAt(x-22,y+9,alt?4:3)}
+ else {if(ax>22&&ax<30&&y>-19&&y<-11)paint=clamp(1-Math.abs(y+15.5)/1.8)*.85;mark=x>22&&x<27&&stencilAt(x-24,y+13,alt?6:5)}
+ if(mark)return {rgb:[224,235,240],strength:.97};
+ if(paint>.05)return {rgb:k===-1?[22,48,82]:k===0?[210,230,221]:k===1?[32,38,45]:[197,118,202],strength:paint};
+ return null
+}
 function model(type,levels={}){
  const tris=[];
  const tri=(a,b,c,m,n=null)=>tris.push({a,b,c,m:materials[m],n});
@@ -202,6 +217,33 @@ function model(type,levels={}){
    pairBand(6,6,9,14,.75,11.05,.14,"rose");
    pair([[12,2],[23,3],[25,7],[18,11],[12,9]],5.45,1.65,"violet","graphite",.07);
  }
+ // Third skin: sharply laminated panels, recessed vents and matching edge lamps.
+ // Plate locations follow the established class silhouettes.
+ function tiles(x,y,z,count,w,dy,mat){for(const d of [-1,1])for(let j=0;j<count;j++){let xx=d*(x+j*.47),yy=y+j*dy;panel([[xx-d*w*.55,yy-1.1],[xx+d*w*.48,yy-1.5],[xx+d*w*.57,yy+.9],[xx-d*w*.48,yy+1.35]],z,.34,mat,"graphite",.13)}}
+ function edgeRail(x,y,z,dx,dy,mat){pairBand(x,y,x+dx,y+dy,.90,z,.23,"graphite");pairBand(x,y,x+dx,y+dy,.40,z+.32,.13,mat)}
+ if(isPlayer){
+   tiles(15,-4,5.16,3,3.2,2.35,"ceramic");edgeRail(12,-8,5.03,13,8,"ice");edgeRail(27,7,4.85,3,3,"ice");
+   pair([[6,4],[8,5],[10,12],[8,15],[6,13]],8.66,.6,"titanium","navy",.16);
+   pairBand(6,7,8,12,.38,9.53,.1,"silver");
+ } else if(kind===0&&!alt){
+   tiles(12,-15,5.52,3,2.4,2.65,"titanium");edgeRail(11,-22,5.60,6,11,"ice");
+   pair([[5,4],[8,6],[9,12],[6,16]],7.3,.61,"silver","jade",.13);
+ } else if(kind===0&&alt){
+   tiles(20,-9,6.04,3,3.4,2.7,"silver");edgeRail(16,-12,6.15,12,5,"ice");
+   pair([[9,6],[13,4],[15,9],[11,13]],5.15,.7,"graphite","navy",.11);
+ } else if(kind===1&&!alt){
+   tiles(20,-3,7.36,3,3.8,2.8,"brass");edgeRail(19,-19,8.17,6,8,"amber");edgeRail(23,7,8.2,1,7,"amber");
+   pair([[8,4],[12,6],[13,11],[10,15]],9.74,.75,"graphite","copper",.12);
+ } else if(kind===1&&alt){
+   tiles(20,1,7.65,4,3.6,2.58,"copper");edgeRail(21,-16,8.38,6,7,"amber");
+   pair([[13,-8],[17,-8],[20,-3],[16,0]],7.6,.75,"brass","graphite",.13);
+ } else if(kind===2&&!alt){
+   tiles(24,-4,8.12,3,3.6,2.65,"violet");edgeRail(22,-25,7.8,8,8,"rose");
+   pair([[12,-2],[15,-4],[19,3],[16,7],[12,5]],7.2,1.25,"navy","graphite",.10);
+ } else {
+   tiles(20,0,7.8,3,3.4,2.6,"titanium");edgeRail(21,-28,8.45,5,7,"rose");
+   pair([[12,3],[17,3],[20,7],[15,9]],7.46,.75,"violet","navy",.12);
+ }
  if(isPlayer){const u=profile(levels);
    if(u.damage){pair([[4,-25],[5.5,-22],[7,-12],[5,-8]],6.9,1.5+u.damage*.24,"titanium","graphite");pairBand(5,-21,6,-13,1.05,9.15,.25,u.damage>=3?"rose":u.damage>=2?"amber":"ice");dome(0,6,2.9,4.0,8.4,1.45,u.damage>=3?"rose":u.damage>=2?"amber":"ice","navy")}
    if(u.fire){for(const d of [-1,1]){panel([[d*12,-1],[d*18,4],[d*20,7],[d*14,9]],5.4,1.15,"copper","graphite");for(let j=0;j<u.fire;j++)band(d*(13+j*1.6),3+j,d*(15+j*1.6),5+j,1,6.6,.26,"amber")}}
@@ -227,25 +269,25 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
      const sx=wa*t.src[0][0]+wb*t.src[1][0]+wc*t.src[2][0],sy=wa*t.src[0][1]+wb*t.src[1][1]+wc*t.src[2][1],sz=wa*t.src[0][2]+wb*t.src[1][2]+wc*t.src[2][2];
      let px=nx,py=ny,pz=nz;if(t.n){px=wa*t.n[0][0]+wb*t.n[1][0]+wc*t.n[2][0];py=wa*t.n[0][1]+wb*t.n[1][1]+wc*t.n[2][1];pz=wa*t.n[0][2]+wb*t.n[1][2]+wc*t.n[2][2];const l=Math.hypot(px,py,pz)||1;px/=l;py/=l;pz/=l;if(pz<0){px=-px;py=-py;pz=-pz}}
      if(m.emissive){const core=clamp(pz*.87+.13),hot=Math.pow(core,3)*.46;data[j]=m.rgb[0]*(.76+.24*core)+(255-m.rgb[0])*hot;data[j+1]=m.rgb[1]*(.76+.24*core)+(255-m.rgb[1])*hot;data[j+2]=m.rgb[2]*(.76+.24*core)+(255-m.rgb[2])*hot;data[j+3]=255;continue}
-     const finish=hullFinish(sx,sy,sz,m,type,Math.min(2,Math.max(0,Number(view.wear)||0))),metal=m.metal||0,glass=m===materials.darkglass,roughness=glass?.17:(m===materials.graphite||m===materials.black)?.70:m===materials.ceramic?.52:.32+(1-metal)*.28;
+     const paint=livery(sx,sy,sz,m,type),rgb=paint?m.rgb.map((v,k)=>mix(v,paint.rgb[k],paint.strength)):m.rgb;const finish=hullFinish(sx,sy,sz,m,type,Math.min(2,Math.max(0,Number(view.wear)||0))),metal=m.metal||0,glass=m===materials.darkglass,roughness=glass?.17:(m===materials.graphite||m===materials.black)?.70:m===materials.ceramic?.52:.32+(1-metal)*.28;
      // Three continuous studio reflection lobes, evaluated in camera-space.
      const rx=2*pz*px,ry=2*pz*py,rz=2*pz*pz-1,sky=clamp(.55-.32*ry+.25*rz),key=clamp(-.48*px-.48*py+.73*pz),fill=clamp(.64*px-.35*py+.34*pz),rim=clamp(.36*px+.72*py+.25*pz);
      const d1=(rx+.42)*(rx+.42)*.70+(ry+.36)*(ry+.36)*2.8+(rz-.83)*(rz-.83)*.80,d2=(rx-.70)*(rx-.70)*1.7+(ry-.15)*(ry-.15)*.37+(rz-.65)*(rz-.65)*.65,d3=(ry-.76)*(ry-.76)*5+(rz-.45)*(rz-.45)*.55;
      const spread=.14+roughness*roughness*1.65,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.7)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);
      const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.10+.75*key+.14*fill+.22*rim+.10*sky;
      const coat=glass?58:20,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*108+coat)+strip*(metal*65+coat*.5),edgeGlow=(sky*30+kick*49)*reflect;
-     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=m.rgb[0]*materialTone+gloss*.86+edgeGlow*.8+finish.add+brush;data[j+1]=m.rgb[1]*materialTone+gloss*.96+edgeGlow*.90+finish.add+brush;data[j+2]=m.rgb[2]*materialTone+gloss*1.12+edgeGlow*1.34+finish.add+brush;}data[j+3]=255;
+     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=rgb[0]*materialTone+gloss*.94+edgeGlow*.77+finish.add+brush;data[j+1]=rgb[1]*materialTone+gloss*.98+edgeGlow*.93+finish.add+brush;data[j+2]=rgb[2]*materialTone+gloss*1.13+edgeGlow*1.38+finish.add+brush;}data[j+3]=255;
    }
  }
  // Local two-scale depth relief, contact shadows, and small polished rim highlights.
  const radius=Math.max(1,Math.round(scale*.42)),wide=Math.max(radius+1,Math.round(scale*.92)),offsets=[-radius,radius,-radius*size,radius*size,-wide,wide,-wide*size,wide*size],soft=v=>v>222?222+33*(1-Math.exp(-(v-222)/33)):v;
  for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0,edgeCount=0;
  for(let k=0;k<offsets.length;k++){const other=depth[i+offsets[k]],weight=k<4?1:.34;if(other>-1e8){occlusion+=weight*clamp((other-z-.18)/2.2);edgeLight+=weight*clamp((z-other-.27)/1.9)}else if(k<4){edgeCount++;edgeLight+=.55}}
- const shadow=1-.20*Math.min(2.9,occlusion),highlight=Math.min(31,edgeLight*8.5),silhouette=1-edgeCount*.027;
+ const shadow=1-.22*Math.min(2.9,occlusion),highlight=Math.min(36,edgeLight*10.5),silhouette=1-edgeCount*.027;
  for(let c=0;c<3;c++)data[j+c]=soft((data[j+c]*shadow+highlight*(c===2?1:.85))*silhouette)
  }
  // Low-radius interior ion bounce: lighting only, never expands gameplay sprite alpha.
-  const rr=Math.max(1,Math.round(scale*.35));for(let y=rr;y<size-rr;y++)for(let x=rr;x<size-rr;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;let r=0,g=0,b=0,n=0;for(const o of [-rr,rr,-rr*size,rr*size,-1,1,-size,size]){const k=i+o;if(emission[k]){r+=data[k*4];g+=data[k*4+1];b+=data[k*4+2];n++}}if(n){const k=.045*Math.min(n,3);data[j]+=r/n*k;data[j+1]+=g/n*k;data[j+2]+=b/n*k}}
+  const rr=Math.max(1,Math.round(scale*.35));for(let y=rr;y<size-rr;y++)for(let x=rr;x<size-rr;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;let r=0,g=0,b=0,n=0;for(const o of [-rr,rr,-rr*size,rr*size,-1,1,-size,size]){const k=i+o;if(emission[k]){r+=data[k*4];g+=data[k*4+1];b+=data[k*4+2];n++}}if(n){const k=.067*Math.min(n,3);data[j]+=r/n*k;data[j+1]+=g/n*k;data[j+2]+=b/n*k}}
   return data;
 }
 function renderAA(type,size=256,bank=0,levels={},view={}){const hi=renderShip(type,size*2,bank,levels,view),out=new Uint8ClampedArray(size*size*4),stride=size*2*4;for(let y=0;y<size;y++)for(let x=0;x<size;x++){let i=y*2*stride+x*8,offs=[i,i+4,i+stride,i+stride+4],a=0,r=0,g=0,b=0;for(const j of offs){const w=hi[j+3]/255;a+=w;r+=hi[j]*w;g+=hi[j+1]*w;b+=hi[j+2]*w}const v=(y*size+x)*4;if(a>0){out[v]=r/a;out[v+1]=g/a;out[v+2]=b/a;out[v+3]=a*255/4}}// Alpha-aware restrained detail recovery: preserve soft edges and never sharpen transparent margins.
