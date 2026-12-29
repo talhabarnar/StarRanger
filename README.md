@@ -65,3 +65,6 @@ Redesigned ship armor silhouettes, domed glass cockpits, recessed intakes, metal
 
 ### Version 0.9.0 - Ion Fleet
 Distinct swept-wing interceptor, Scout delta fins, Corsair heavy engine nacelles and Overseer crescent armor. Curved engine geometry and animated layered energy exhaust, nine cached banking poses, material reflection bands and real rendered ship thumbnails in the fleet dossier. Enemy hitboxes and core rules unchanged.
+
+### Version 0.9.1
+Versioned asset URLs prevent stale browser caches from mixing old and new game files.
