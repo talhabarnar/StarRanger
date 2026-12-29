@@ -86,3 +86,6 @@ Model-space armor panels, subtle seams, edge abrasion, enemy livery bands and la
 
 ### Version 0.15.0 - Smooth Hulls
 Rounded Bezier hull corners and layered smooth-normal bevels replace angular armor blocks. Real alpha-aware 2x supersampling removes staircase edges on cached game sprites and 384x384 fleet thumbnails (previously 128x128). Hangar uses the same antialiased renderer at 768px output.
+
+### Version 0.16.0 - Chrome Horizon
+Continuous multi-light metal and canopy reflections, roughness-dependent highlights, curved panel seams, denser rounded armor shoulders and sculpted crowns with continuous shading, plus rounded illuminated sensor strips. All six enemy variants and the Ranger use the new renderer; unchanged gameplay and true supersampled sprite edges.
