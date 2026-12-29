@@ -106,3 +106,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.20.0 Aerospace Forge
 - Seven original hulls with layered curved armor, machined elliptical engine collars, precision fasteners, glass canopy reflections and navigation strips.
 - Re-baked 171 anti-aliased gameplay poses plus dossier. No stock mesh rendering on the game thread.
+
+### v0.21.0 Vector Aerowing
+- Seven distinct swept, spline-lofted airfoil planforms and layered wing-tip fairings.
+- Class-matched canopy colors and existing machined detail; all 171 gameplay sprites re-baked.

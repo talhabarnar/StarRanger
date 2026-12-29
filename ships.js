@@ -45,7 +45,35 @@ function model(type,levels={}){
  const light=isPlayer||kind===0?"ice":kind===1?"amber":"rose";
  function hostileDetail(){if(isPlayer)return;const hue=kind===0?"ice":kind===1?"amber":"rose",metal=kind===0?"titanium":kind===1?"brass":"silver";for(const d of [-1,1]){const x=kind===0?9:kind===1?12:13,y=kind===0?7:kind===1?9:10;rect(d*x,y,1.3,3,kind===0?7:9,.2,hue);for(let k=0;k<3;k++)dome(d*(x+k*1.55),y-2+k*.52,.55,.55,kind===0?6.9:8.7,.25,metal,"graphite")}if(kind===2){rect(0,-17,1,4,14.2,.25,hue)}if(kind===1){rect(0,12,2.3,1.4,11,.25,hue)}}
  const accent=isPlayer?"cyan":kind===0?"cyan":kind===1?"copper":"violet";
- function contourDetail(){const layout=isPlayer?{x:20,y:12,z:6.4,l:6,w:2.5,m:"silver"}:kind===0?(alt?{x:17,y:-3,z:8.1,l:5.5,w:2.1,m:"jade"}:{x:14,y:4,z:5.6,l:5,w:2,m:"titanium"}):kind===1?(alt?{x:23,y:8,z:8.6,l:6,w:2.8,m:"brass"}:{x:25,y:4,z:8.6,l:6.5,w:2.5,m:"copper"}):(alt?{x:20,y:-12,z:9.5,l:6,w:2.5,m:"silver"}:{x:23,y:-12,z:9.0,l:6.5,w:2.5,m:"violet"});const {x,y,z,l,w,m}=layout;for(const d of [-1,1]){const cx=d*x;dome(cx,y,w,l,z,.72,m,"graphite");dome(cx,y-.35,w*.66,l*.76,z+.62,.45,m,"titanium");for(let i=0;i<3;i++){const yy=y-l*.45+i*l*.34;rect(cx,yy,w*1.02,.48,z+1.05,.14,"black")}rect(cx+d*w*.67,y+.35,.48,l*.83,z+.7,.12,light);for(let i of [-1,1])dome(cx,y+i*l*.72,.38,.38,z+.58,.18,"silver","navy")}}
+
+ // Swept, closed airfoil-like fairings. Each class has its own wing planform.
+ function aeroShell(){
+  const blade=(stations,z,h,mat,edge="graphite")=>loftPair(stations,z,h,mat,edge);
+  if(isPlayer){
+   blade([[-17,8,.25,.26],[-12,11,3.0,.72],[-5,16,5.2,.96],[3,22,7.5,1],[10,29,6.7,.89],[18,27,4.1,.77],[25,22,.25,.25]],2.05,3.7,"silver","navy");
+   blade([[-4,22,.2,.22],[4,29,2,.75],[11,33,2.5,1],[19,30,1.9,.75],[25,24,.18,.22]],.85,2.65,"titanium","graphite");
+   blade([[-10,10,.18,.27],[-3,15,1.6,.87],[7,23,2,1],[16,26,1,.68],[22,23,.18,.22]],5.05,1.1,"navy","titanium");
+  }else if(kind===0&&!alt){
+   blade([[-30,12,.15,.28],[-23,11.8,2.2,.85],[-15,13,4,1],[-7,17,6,1],[4,19,5.2,.85],[14,17,2.9,.75],[22,15,.15,.3]],1.35,3.7,"jade","navy");
+   blade([[-22,13,.15,.3],[-11,16,1.5,.9],[0,20,1.6,1],[12,18,.8,.65],[19,15,.15,.3]],4.2,1.25,"silver","navy");
+  }else if(kind===0&&alt){
+   blade([[-22,16,.15,.24],[-17,22,3.5,.8],[-9,25,4.1,1],[1,23,4.6,.94],[10,17,3.7,.85],[20,11,.15,.27]],1.05,4.1,"jade","graphite");
+   blade([[-19,20,.15,.24],[-10,26,1.4,.85],[-2,24,1.6,1],[7,20,1.0,.71],[15,14,.15,.3]],4.6,1.15,"cyan","navy");
+  }else if(kind===1&&!alt){
+   blade([[-28,22,.18,.3],[-23,24,4.8,.86],[-13,26,6.9,1],[-2,27,7,1],[11,26,6.2,.97],[20,23,3.6,.76],[27,21,.25,.3]],1.15,5.9,"brass","graphite");
+   blade([[-21,28,.18,.3],[-13,31,2.1,.87],[0,31,2.6,1],[12,29,1.8,.7],[20,24,.18,.3]],5.0,1.9,"titanium","copper");
+  }else if(kind===1&&alt){
+   blade([[-27,16,.2,.3],[-22,20,6,.89],[-11,23,8.4,1],[2,23,9.2,1],[14,22,8.0,.93],[23,18,4.6,.76],[30,17,.2,.3]],1.05,6.5,"copper","graphite");
+   blade([[-20,25,.2,.25],[-11,28,2.6,.9],[0,29,3.35,1],[10,28,2.9,.88],[22,23,1.6,.63],[27,19,.18,.3]],6.1,1.85,"gold","brass");
+  }else if(kind===2&&!alt){
+   blade([[-36,23,.14,.27],[-30,25,3.8,.8],[-22,28,6.1,1],[-12,29,6.5,1],[-1,25,7.4,.97],[10,20,5.2,.85],[20,15,2,.66],[27,12,.14,.26]],1.0,4.8,"violet","navy");
+   blade([[-29,29,.14,.24],[-23,32,2.1,.8],[-12,32,2.4,1],[-3,28,1.9,.85],[8,22,1.0,.64],[16,17,.14,.25]],5.1,1.4,"silver","violet");
+  }else{
+   blade([[-35,22,.14,.26],[-30,24,4.2,.82],[-23,27,6.4,1],[-14,29,5.9,.91],[-4,27,5.9,.92],[8,21,4.6,.8],[18,14,2.7,.76],[26,10,.15,.26]],.95,5.9,"violet","graphite");
+   blade([[-31,26,.15,.25],[-24,30,2.1,.88],[-14,32,2.4,1],[-4,30,1.6,.85],[7,24,1.1,.65],[17,16,.15,.27]],5.7,1.5,"navy","silver");
+  }
+ }
+  function contourDetail(){const layout=isPlayer?{x:20,y:12,z:6.4,l:6,w:2.5,m:"silver"}:kind===0?(alt?{x:17,y:-3,z:8.1,l:5.5,w:2.1,m:"jade"}:{x:14,y:4,z:5.6,l:5,w:2,m:"titanium"}):kind===1?(alt?{x:23,y:8,z:8.6,l:6,w:2.8,m:"brass"}:{x:25,y:4,z:8.6,l:6.5,w:2.5,m:"copper"}):(alt?{x:20,y:-12,z:9.5,l:6,w:2.5,m:"silver"}:{x:23,y:-12,z:9.0,l:6.5,w:2.5,m:"violet"});const {x,y,z,l,w,m}=layout;for(const d of [-1,1]){const cx=d*x;dome(cx,y,w,l,z,.72,m,"graphite");dome(cx,y-.35,w*.66,l*.76,z+.62,.45,m,"titanium");for(let i=0;i<3;i++){const yy=y-l*.45+i*l*.34;rect(cx,yy,w*1.02,.48,z+1.05,.14,"black")}rect(cx+d*w*.67,y+.35,.48,l*.83,z+.7,.12,light);for(let i of [-1,1])dome(cx,y+i*l*.72,.38,.38,z+.58,.18,"silver","navy")}}
  if(alt){
   if(kind===0){ // Manta: flattened swept crescent with turquoise sensor veins.
    loftPair([[-20,9,.2,.38],[-15,10,5,.9],[-8,16,11,1],[0,15,10,1],[8,12,6,.92],[15,8,3,.65],[20,5,.2,.28]],1.0,4.8,"jade","navy");
@@ -76,7 +104,7 @@ function model(type,levels={}){
    dome(0,8,4.2,5,13.4,2.2,"rose","navy");
    for(const d of [-1,1]){engine(d*9,20,3.9,6.8,7.7,"violet","rose");engine(d*21,1,3.3,4.8,8,"navy","rose");dome(d*20,-17,3.1,6.7,9,1.8,"violet","silver");for(let j=0;j<3;j++)rect(d*(13+j*2),-13+j*2,1.2,3.1,9.1,.3,"rose")}
   }
-  contourDetail();hostileDetail();return tris;
+  aeroShell();contourDetail();hostileDetail();return tris;
  }
  if(isPlayer){
   loftPair([[-11,4,.3,.32],[-7,8,3.5,.78],[0,13,6.2,1],[11,19,10,1],[18,20,8,.93],[23,20,.3,.35]],.9,3.7,"titanium","graphite");
@@ -180,7 +208,7 @@ function model(type,levels={}){
   if(u.shield){for(const d of [-1,1]){dome(d*13,1,2.9,4.0,7.1,1.6,"violet","navy");rect(d*13,.5,1.3,3.2,8.9,.25,"rose");if(u.shield>=2)rect(d*27,12,2.2,4.1,7.2,.5,"rose")}}
   if(u.hull){sides([[6,-6],[10,-2],[13,9],[10,14],[7,9]],7.6,1.2+u.hull*.4,"ceramic","titanium",.09);for(const d of [-1,1])for(let j=0;j<u.hull;j++)rect(d*(7+j*1.8),11-j,1.3,2.6,10.5,.24,"gold")}
  }
- contourDetail();hostileDetail();return tris;
+ aeroShell();contourDetail();hostileDetail();return tris;
 }
 function renderShip(type,size=320,bank=0,levels={},view={}){
  const a=clamp(bank,-30,30)*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),p=clamp(Number(view.pitch)||0,-38,38)*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),yaw=(Number(view.yaw)||0)*Math.PI/180,cy=Math.cos(yaw),sy=Math.sin(yaw);const turn=([x,y,z])=>{let xx=x*cs+(z-6)*sn,zz=-x*sn+(z-6)*cs,yy=y*cp-zz*sp;zz=y*sp+zz*cp;return [xx*cy-yy*sy,xx*sy+yy*cy,zz+6]};const normalTurn=n=>{const q=turn([n[0],n[1],n[2]+6]);return [q[0],q[1],q[2]-6]};const tris=model(type,levels).map(t=>({a:turn(t.a),b:turn(t.b),c:turn(t.c),m:t.m,n:t.n?t.n.map(normalTurn):null,src:[t.a,t.b,t.c]})),data=new Uint8ClampedArray(size*size*4),depth=new Float32Array(size*size);depth.fill(-1e9);
@@ -204,7 +232,7 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
      const spread=.14+roughness*roughness*1.65,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.7)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);
      const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.23+.54*key+.17*fill+.23*rim+.14*sky;
      const coat=glass?58:18,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*70+coat)+strip*(metal*33+coat*.5),edgeGlow=(sky*28+kick*39)*reflect;
-     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;data[j]=m.rgb[0]*shade+reflection*.75+edge*9;data[j+1]=m.rgb[1]*shade+reflection*.93+edge*13+display;data[j+2]=m.rgb[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=m.rgb[0]*materialTone+gloss*.86+edgeGlow*.8+finish.add+brush;data[j+1]=m.rgb[1]*materialTone+gloss*.96+edgeGlow*.90+finish.add+brush;data[j+2]=m.rgb[2]*materialTone+gloss*1.12+edgeGlow*1.34+finish.add+brush;}data[j+3]=255;
+     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=m.rgb[0]*materialTone+gloss*.86+edgeGlow*.8+finish.add+brush;data[j+1]=m.rgb[1]*materialTone+gloss*.96+edgeGlow*.90+finish.add+brush;data[j+2]=m.rgb[2]*materialTone+gloss*1.12+edgeGlow*1.34+finish.add+brush;}data[j+3]=255;
    }
  }
  // Screen-space contact shadows and edge highlights at armor steps.
