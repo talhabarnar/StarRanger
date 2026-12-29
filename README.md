@@ -102,3 +102,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Deeper procedural nebulae, atmospheric scattering, cloud highlights, and distant stellar corona.
 - Re-lit original 3D fleet atlas, cached additive-style engine, bolt, and destruction glows.
 - CINEMA (C) toggles a clean centered recording view; the game coordinates and mechanics are unchanged.
+
+### v0.20.0 Aerospace Forge
+- Seven original hulls with layered curved armor, machined elliptical engine collars, precision fasteners, glass canopy reflections and navigation strips.
+- Re-baked 171 anti-aliased gameplay poses plus dossier. No stock mesh rendering on the game thread.
