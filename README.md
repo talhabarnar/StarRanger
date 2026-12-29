@@ -80,3 +80,6 @@ Three new original enemy hull variants: Manta Scout, Bastion Corsair and Wraith 
 
 ### Version 0.13.0 - Chrome Raiders
 Smooth interpolated surface normals across rounded domes, 24-segment curved mesh detail, clearer cockpit specular reflections, stable model-space brushed metal grain, extra enemy sensor lights and fasteners. Hangar resolution increased to 768px. Six enemy hulls remain gameplay-compatible.
+
+### Version 0.14.0 - Battle Scars
+Model-space armor panels, subtle seams, edge abrasion, enemy livery bands and layered battle-worn scorch marks. Damaged multi-hit enemies show two wear tiers and smoke trails without changing hitboxes or damage rules. Toggle battle-worn hulls in the hangar. Sprite cache remains bounded.
