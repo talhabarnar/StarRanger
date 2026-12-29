@@ -11,3 +11,6 @@ canvas{width:auto;max-width:100%;height:auto;max-height:75vh;aspect-ratio:720/82
 
 /* Vector Storm */
 .brand .mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid #6de5e5;border-radius:8px;background:radial-gradient(#24808d66,#061323);font-size:28px;box-shadow:inset 0 0 15px #5ee9dc38;transform:rotate(-5deg)}.brand h1{letter-spacing:.12em;text-shadow:0 0 22px #8cf7ed32}.stats{box-shadow:inset 0 0 14px #2dbbcc16}
+
+/* Ion Fleet */
+.fleet-label{margin-top:14px}.fleet-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.fleet-grid>div{background:radial-gradient(ellipse at 50% 45%,#16334d,#0a1422 75%);border:1px solid #25465a;border-radius:6px;text-align:center;padding:3px 2px 6px;min-width:0}.fleet-grid canvas{width:100%;max-width:106px;max-height:none;aspect-ratio:1;display:block;margin:0 auto}.fleet-grid b{font:700 10px ui-monospace,monospace;color:#c7edea;display:block;letter-spacing:.05em}.fleet-grid small{display:block;color:#8ca8be;font-size:9px;letter-spacing:.06em}

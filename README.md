@@ -62,3 +62,6 @@ Four procedural planetary surface styles, secondary moons, richer nebula filamen
 
 ### Version 0.8.0 - Chrome Vanguard
 Redesigned ship armor silhouettes, domed glass cockpits, recessed intakes, metallic finish, depth-based contact shading and enemy engine trails. Enemy nose orientation now faces the player, including during dives. Controls and hitboxes unchanged.
+
+### Version 0.9.0 - Ion Fleet
+Distinct swept-wing interceptor, Scout delta fins, Corsair heavy engine nacelles and Overseer crescent armor. Curved engine geometry and animated layered energy exhaust, nine cached banking poses, material reflection bands and real rendered ship thumbnails in the fleet dossier. Enemy hitboxes and core rules unchanged.

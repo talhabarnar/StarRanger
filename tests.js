@@ -29,3 +29,5 @@ const poseHashes=new Set();for(const angle of [-24,-12,0,12,24]){const p=renderS
 const fragments=new Game(()=>.4);fragments.start();for(let i=0;i<25;i++)fragments.boom(300,300,"#44eedd",20);assert.equal(fragments.debris.length,128);const fx=fragments.debris[0].x;fragments.tick(.04);assert.notEqual(fragments.debris[0].x,fx);fragments.beginWave();assert.equal(fragments.debris.length,0);console.log("PASS: capped metallic debris simulation and wave cleanup.");
 
 for(const k of ["player",0,1,2]){assert.ok(model(k).length>300);const pixels=renderShip(k,320,12);let bright=0,dim=0;for(let i=0;i<pixels.length;i+=4){if(pixels[i+3]){const l=(pixels[i]+pixels[i+1]+pixels[i+2])/3;if(l>150)bright++;if(l<65)dim++}}assert.ok(bright>50&&dim>50)}console.log("PASS: enhanced mesh detail and varied material lighting in all ships.");
+
+const nine=new Set([-24,-18,-12,-6,0,6,12,18,24].map(v=>crypto.createHash("sha256").update(renderShip("player",320,v)).digest("hex")));assert.equal(nine.size,9);for(const id of ["player",0,1,2])assert.ok(model(id).length>700);assert.ok(elem("fleet-0").getContext);console.log("PASS: nine banking poses and expanded engine mesh geometry.");
