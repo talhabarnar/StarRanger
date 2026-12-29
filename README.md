@@ -97,3 +97,8 @@ Seven all-new curved central fuselages and mirrored wing-root shells, constructe
 171 pre-rendered antialiased 192px spacecraft poses in a PNG atlas (all enemy hull, wear and banking combinations plus stock Ranger), four pre-rendered 384px fleet images, cached exhaust and smoke textures, and HUD updates only when values change. Upgraded Ranger bank poses prepare during upgrades rather than while flying. The hangar retains the full detailed renderer. Rebuild the atlas with node build-atlas.js; no dependencies.
 Auto quality lowers only the gameplay backing buffer if sustained frame intervals exceed 21ms; HIGH locks full resolution, FAST locks the lightest rendering mode. A web worker builds randomized planet textures off the main thread on HTTP(S); local/offline play keeps the synchronous fallback.
 Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the git checkout. On the development laptop, 240 controlled mock-Canvas frames: 24 to 0 live sprite rasterizations, 2305 to 161 ms total JavaScript frame work, worst 1544.89 to 4.25 ms (does not measure browser GPU/compositing FPS).
+
+### v0.19.0 Cinematic Frontier
+- Deeper procedural nebulae, atmospheric scattering, cloud highlights, and distant stellar corona.
+- Re-lit original 3D fleet atlas, cached additive-style engine, bolt, and destruction glows.
+- CINEMA (C) toggles a clean centered recording view; the game coordinates and mechanics are unchanged.

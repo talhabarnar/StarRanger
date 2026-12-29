@@ -200,7 +200,7 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
      const rx=2*pz*px,ry=2*pz*py,rz=2*pz*pz-1,sky=clamp(.55-.32*ry+.25*rz),key=clamp(-.48*px-.48*py+.73*pz),fill=clamp(.64*px-.35*py+.34*pz),rim=clamp(.36*px+.72*py+.25*pz);
      const d1=(rx+.42)*(rx+.42)*.70+(ry+.36)*(ry+.36)*2.8+(rz-.83)*(rz-.83)*.80,d2=(rx-.70)*(rx-.70)*1.7+(ry-.15)*(ry-.15)*.37+(rz-.65)*(rz-.65)*.65,d3=(ry-.76)*(ry-.76)*5+(rz-.45)*(rz-.45)*.55;
      const spread=.14+roughness*roughness*1.65,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.7)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);
-     const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.27+.47*key+.16*fill+.13*rim+.13*sky;
+     const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.23+.54*key+.17*fill+.23*rim+.14*sky;
      const coat=glass?38:12,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*70+coat)+strip*(metal*33+coat*.5),edgeGlow=(sky*28+kick*39)*reflect;
      data[j]=m.rgb[0]*materialTone+gloss*(glass?.68:.86)+edgeGlow*.8+finish.add+brush;data[j+1]=m.rgb[1]*materialTone+gloss*.96+edgeGlow*.90+finish.add+brush;data[j+2]=m.rgb[2]*materialTone+gloss*1.12+edgeGlow*1.34+finish.add+brush;data[j+3]=255;
    }

@@ -20,7 +20,7 @@ function makeSpace(w,h,sector,mapSeed=0){
    const band=(v-.22-.62*u)+.075*Math.sin(u*TAU*1.25);
    const n=cloud(5.3*u,5.3*v,seed),warp=cloud(3*u+2*n,4*v,seed+99);
    const filament=clamp((warp-.36)*2.25)*Math.exp(-band*band*4.9),dust=clamp((n-.37)*2.5)*Math.exp(-band*band*15);
-   const ridge=Math.pow(clamp(1-Math.abs(warp-.52)*5),3)*Math.exp(-band*band*10), vein=cloud(u*17+warp*3,v*19,seed+211);const lane=1-.36*clamp((vein-.46)*3);let red=(4+filament*p.gas[0]*.69+dust*p.accent[0]*.36+ridge*p.accent[0]*.22)*lane,green=(7+filament*p.gas[1]*.69+dust*p.accent[1]*.36+ridge*p.accent[1]*.22)*lane,blue=(18+filament*p.gas[2]*.73+dust*p.accent[2]*.40+ridge*p.accent[2]*.24)*lane;const mx=(x-moonX*w)/moonR,my=(y-moonY*h)/moonR,mr=mx*mx+my*my;if(mr<1){const mz=Math.sqrt(1-mr),ml=clamp(-.6*mx-.5*my+.65*mz),mottled=.5+.4*cloud(mx*5,my*5,seed+317);red=mix(red,145*mottled*ml,.85);green=mix(green,165*mottled*ml,.85);blue=mix(blue,192*mottled*ml,.85)}
+   const ridge=Math.pow(clamp(1-Math.abs(warp-.52)*5),3)*Math.exp(-band*band*10), vein=cloud(u*17+warp*3,v*19,seed+211);const lane=1-.58*clamp((vein-.43)*3.2);let red=(4+filament*p.gas[0]*.69+dust*p.accent[0]*.36+ridge*p.accent[0]*.22)*lane,green=(7+filament*p.gas[1]*.69+dust*p.accent[1]*.36+ridge*p.accent[1]*.22)*lane,blue=(18+filament*p.gas[2]*.73+dust*p.accent[2]*.40+ridge*p.accent[2]*.24)*lane;const arc=clamp(1-Math.abs(band+.075*Math.sin(u*11+warp*3))*8);const wisps=Math.pow(arc,2.8)*clamp((vein-.42)*3);red+=p.accent[0]*wisps*.42;green+=p.accent[1]*wisps*.42;blue+=p.accent[2]*wisps*.52;const sunX=p.x<.5?.82:.18,sunY=.105,sd=Math.hypot((u-sunX)*aspect,v-sunY);const corona=.38*Math.exp(-sd*17)+.7*Math.exp(-sd*115);red+=p.light[0]*corona;green+=p.light[1]*corona;blue+=p.light[2]*corona;const mx=(x-moonX*w)/moonR,my=(y-moonY*h)/moonR,mr=mx*mx+my*my;if(mr<1){const mz=Math.sqrt(1-mr),ml=clamp(-.6*mx-.5*my+.65*mz),mottled=.5+.4*cloud(mx*5,my*5,seed+317);red=mix(red,145*mottled*ml,.85);green=mix(green,165*mottled*ml,.85);blue=mix(blue,192*mottled*ml,.85)}
    const dx=(x-p.x*w)/pr,dy=(y-p.y*h)/pr,rr=dx*dx+dy*dy, radius=Math.sqrt(rr);
    const ringX=dx*ringCos+dy*ringSin,ringY=-dx*ringSin+dy*ringCos,ringR=Math.hypot(ringX,ringY/.30);
    const ring= p.rings&&ringR>1.15&&ringR<1.78? (.15+.35*noise(ringR*34,sector,seed))*Math.sin(Math.PI*clamp((ringR-1.15)/.63)) : 0;
@@ -31,14 +31,14 @@ function makeSpace(w,h,sector,mapSeed=0){
      const stripes=.5+.5*Math.sin(dy*32+surface*5+dx*1.5);
      const detail=cloud(dx*13+surface*2,dy*13,seed+83), cloudBands=.5+.5*Math.sin(dy*48+surface*6+dx*1.9);const terrain=worldClass===0?.56*stripes+.27*surface+.17*cloudBands:worldClass===1?.65*surface+.35*detail:worldClass===2?.55*surface+.45*cloudBands:.48*surface+.52*detail;
      const spec=Math.pow(clamp(-.40*dx-.31*dy+.86*z),24)*.17;
-     const limb=Math.pow(1-z,3.4)*lit*.65;
+     const limb=Math.pow(1-z,2.7)*Math.pow(lit,.65)*.95;
      const shade=.10+.88*Math.pow(lit,.85);
-     const material=.53+.69*terrain;
+     const material=.40+.96*terrain;
      red=p.world[0]*material*shade+p.light[0]*(limb+spec);
      green=p.world[1]*material*shade+p.light[1]*(limb+spec);
-     blue=p.world[2]*material*shade+p.light[2]*(limb+spec);if(worldClass===2){let frost=clamp((terrain-.45)*2.5)*shade;red+=frost*34;green+=frost*47;blue+=frost*63}if(worldClass===3){let lava=Math.pow(clamp(1-Math.abs(detail-.49)*16),4)*shade;red+=lava*100;green+=lava*32;blue+=lava*8}
+     blue=p.world[2]*material*shade+p.light[2]*(limb+spec);const haze=clamp((cloud(dx*8+surface*2.6,dy*9,seed+143)-.51)*3.5)*shade;red+=p.light[0]*haze*.24;green+=p.light[1]*haze*.28;blue+=p.light[2]*haze*.32;if(worldClass===2){let frost=clamp((terrain-.45)*2.5)*shade;red+=frost*34;green+=frost*47;blue+=frost*63}if(worldClass===3){let lava=Math.pow(clamp(1-Math.abs(detail-.49)*16),4)*shade;red+=lava*100;green+=lava*32;blue+=lava*8}
    }else if(radius<1.12){
-     const glow=Math.exp(-(radius-1)*43)*clamp(-dx*.45-dy*.4+.32)*.50;
+     const glow=Math.exp(-(radius-1)*31)*Math.pow(clamp(-dx*.45-dy*.4+.32),1.4)*.79;
      red+=p.light[0]*glow;green+=p.light[1]*glow;blue+=p.light[2]*glow;
    }
    if(ring>0&&ringY>=0){let a=ring*.75;red=mix(red,p.light[0],a);green=mix(green,p.light[1],a);blue=mix(blue,p.light[2],a)}
