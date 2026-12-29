@@ -82,6 +82,7 @@ function model(type,levels={}){
    dome(x,y+.2,rx*.72,ry*.66,z+1.85,.45,"black","titanium");
    collar(x,y+.2,rx*.72,ry*.64,z+2.02,.25,"silver");
    collar(x,y+.2,rx*.43,ry*.39,z+2.28,.18,"navy");
+   for(let j=0;j<8;j++){const a=j*Math.PI/4,ca=Math.cos(a),sa=Math.sin(a);band(x+ca*rx*.49,y+.2+sa*ry*.45,x+ca*rx*.67,y+.2+sa*ry*.62,.36,z+2.13,.17,j%2?"graphite":"silver")}
    dome(x,y+.2,rx*.38,ry*.33,z+2.12,.44,glow,"navy");
    for(const d of [-1,1]){band(x+d*rx*.75,y-ry*.64,x+d*rx*.61,y+ry*.36,.47,z+1.82,.10,"titanium");}
  }
@@ -217,6 +218,26 @@ function model(type,levels={}){
    pairBand(6,6,9,14,.75,11.05,.14,"rose");
    pair([[12,2],[23,3],[25,7],[18,11],[12,9]],5.45,1.65,"violet","graphite",.07);
  }
+ // Sculpted volume: spline-lofted shoulder nacelles and swept intake forms.
+ // Each surface intersects the structural wing instead of hovering above it.
+ function ribShell(points,z,h,top){loftPair(points,z,h,top,"graphite")}
+ function shoulderTrim(x,y,z,w,dy,mat){for(const d of [-1,1]){band(d*x,y,d*(x+w),y+dy,.48,z,.12,mat)}}
+ if(isPlayer){
+   ribShell([[-15,7.7,.16,.4],[-8,10.5,2.2,.84],[-1,13.7,3.25,1],[7,15.4,2.8,.82],[14,12.4,.19,.45]],3.0,3.9,"titanium");
+   shoulderTrim(11,1,6.9,1.9,5.3,"ice");
+ } else if(kind===0&&!alt){
+   ribShell([[-25,12.4,.15,.4],[-18,14.5,2.4,.85],[-8,16.2,3.3,1],[2,15.7,2.1,.85],[10,13,.18,.4]],3.55,3.25,"jade");
+ } else if(kind===0&&alt){
+   ribShell([[-14,11,.12,.35],[-10,17,2.5,.75],[-2,22,4.6,1],[6,18,3.6,.83],[13,12,.14,.35]],3.4,3.5,"jade");
+ } else if(kind===1&&!alt){
+   ribShell([[-20,21,.2,.4],[-15,23,3.3,.85],[-5,23.8,4.8,1],[7,23,4.5,.83],[15,23,.3,.45]],4.25,4.55,"copper");
+ } else if(kind===1&&alt){
+   ribShell([[-19,23,.2,.38],[-13,24,3.7,.84],[-2,25,4.55,1],[9,25,3.6,.84],[16,23,.22,.44]],4.3,4.45,"brass");
+ } else if(kind===2&&!alt){
+   ribShell([[-27,24,.15,.4],[-20,26,3.1,.85],[-7,25,4.85,1],[5,23,3.6,.82],[14,19,.18,.39]],4.35,4.8,"violet");
+ } else {
+   ribShell([[-30,23,.12,.4],[-21,24,2.9,.85],[-11,25,3.6,1],[2,22,3.8,.86],[10,20,.18,.38]],4.5,4.5,"navy");
+ }
  // Third skin: sharply laminated panels, recessed vents and matching edge lamps.
  // Plate locations follow the established class silhouettes.
  function tiles(x,y,z,count,w,dy,mat){for(const d of [-1,1])for(let j=0;j<count;j++){let xx=d*(x+j*.47),yy=y+j*dy;panel([[xx-d*w*.55,yy-1.1],[xx+d*w*.48,yy-1.5],[xx+d*w*.57,yy+.9],[xx-d*w*.48,yy+1.35]],z,.34,mat,"graphite",.13)}}
@@ -273,10 +294,10 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
      // Three continuous studio reflection lobes, evaluated in camera-space.
      const rx=2*pz*px,ry=2*pz*py,rz=2*pz*pz-1,sky=clamp(.55-.32*ry+.25*rz),key=clamp(-.48*px-.48*py+.73*pz),fill=clamp(.64*px-.35*py+.34*pz),rim=clamp(.36*px+.72*py+.25*pz);
      const d1=(rx+.42)*(rx+.42)*.70+(ry+.36)*(ry+.36)*2.8+(rz-.83)*(rz-.83)*.80,d2=(rx-.70)*(rx-.70)*1.7+(ry-.15)*(ry-.15)*.37+(rz-.65)*(rz-.65)*.65,d3=(ry-.76)*(ry-.76)*5+(rz-.45)*(rz-.45)*.55;
-     const spread=.14+roughness*roughness*1.65,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.7)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);
+     const spread=.12+roughness*roughness*1.62,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.66)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);const rimBar=Math.exp(-((ry+.55)*(ry+.55)*7+(rz-.42)*(rz-.42)*1.8)/(spread*.50))*clamp((rx+.75)*.8);
      const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.10+.75*key+.14*fill+.22*rim+.10*sky;
-     const coat=glass?58:20,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*108+coat)+strip*(metal*65+coat*.5),edgeGlow=(sky*30+kick*49)*reflect;
-     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=rgb[0]*materialTone+gloss*.94+edgeGlow*.77+finish.add+brush;data[j+1]=rgb[1]*materialTone+gloss*.98+edgeGlow*.93+finish.add+brush;data[j+2]=rgb[2]*materialTone+gloss*1.13+edgeGlow*1.38+finish.add+brush;}data[j+3]=255;
+     const coat=glass?70:24,brush=Math.sin(sx*1.8+sy*17)*.65,materialTone=ambient*finish.tone,gloss=softbox*(metal*115+coat)+strip*(metal*76+coat*.5)+rimBar*(metal*44+coat*.3),edgeGlow=(sky*34+kick*66)*reflect;
+     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*53+strip*32+rimBar*20+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=rgb[0]*materialTone+gloss*.94+edgeGlow*.77+finish.add+brush;data[j+1]=rgb[1]*materialTone+gloss*.98+edgeGlow*.93+finish.add+brush;data[j+2]=rgb[2]*materialTone+gloss*1.13+edgeGlow*1.38+finish.add+brush;}data[j+3]=255;
    }
  }
  // Local two-scale depth relief, contact shadows, and small polished rim highlights.

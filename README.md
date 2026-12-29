@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.24.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=24)
+## [PLAY NOW - V0.25.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=25)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.24.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.24.0.zip)
+[Download V0.25.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.25.0.zip)
 
 An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. All game graphics are drawn with original Canvas vector shapes. No external assets, ROMs, dependencies, or copied game code. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.24.0)](https://talhabarnar.github.io/StarRanger/?v=24)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.25.0)](https://talhabarnar.github.io/StarRanger/?v=25)** - launch the game directly in your browser.
 
-For offline play, download the V0.24.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.25.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -127,3 +127,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Seven class-matched laminated skins, painted serial markings, inset metal panels and recessed light rails with a brighter optical finish.
 - Cached higher resolution animated ion plume with four shock nodes and corrected nozzle locations; no additional mesh rendering on the animation loop.
 - Orbital inspection hangar receives a technical-grid showroom. Existing gameplay, collision, upgrades and progression are unchanged.
+
+### v0.25.0 - Aurora Wing
+- Seven original class-specific, spline-lofted sculpted hull sections, segmented engine rings and additional metallic studio reflection lobes.
+- Preserved established ship classes, combat, hitboxes, upgrade paths and 171-pose sprite atlas runtime.
