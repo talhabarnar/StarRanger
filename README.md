@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.26.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=26)
+## [PLAY NOW - V0.27.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=27)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.26.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.26.0.zip)
+[Download V0.27.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.27.0.zip)
 
 An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. All game graphics are drawn with original Canvas vector shapes. No external assets, ROMs, dependencies, or copied game code. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.26.0)](https://talhabarnar.github.io/StarRanger/?v=26)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.27.0)](https://talhabarnar.github.io/StarRanger/?v=27)** - launch the game directly in your browser.
 
-For offline play, download the V0.26.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.27.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -135,3 +135,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.26.0 - Celestial Foundry
 - Seven class-specific canopy architectures: curved glass, angular scout visor, twin Manta windows, armor-framed heavy visors and command diamond canopies.
 - Reworked instrument reflections, subtle surface grain, inset shield-shaped flight sensors and distinct class markings. Existing gameplay remains unchanged.
+
+### v0.27.0 - Sonic Frontier
+- 25 auditionable original procedural sound effects: different plasma weapon sounds, three enemy classes, flybys, armor hits, explosions, shield and upgrade cues.
+- Bounded polyphony, small random pitch variation, optional stereo panning and output compression; mute remains available. Sound starts only after user interaction.
+- [Sound Lab](https://talhabarnar.github.io/StarRanger/soundlab.html?v=27) lets players audition the actual in-game effects. Gameplay mechanics unchanged.
