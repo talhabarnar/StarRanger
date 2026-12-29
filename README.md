@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.29.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=29)
+## [PLAY NOW - V0.30.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=30)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.29.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.29.0.zip)
+[Download V0.30.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.30.0.zip)
 
 An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No externally downloaded art, ROMs, runtime dependencies or copied game code. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.29.0)](https://talhabarnar.github.io/StarRanger/?v=29)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.30.0)](https://talhabarnar.github.io/StarRanger/?v=30)** - launch the game directly in your browser.
 
-For offline play, download the V0.29.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.30.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -139,13 +139,17 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.27.0 - Sonic Frontier
 - 25 auditionable original procedural sound effects: different plasma weapon sounds, three enemy classes, flybys, armor hits, explosions, shield and upgrade cues.
 - Bounded polyphony, small random pitch variation, optional stereo panning and output compression; mute remains available. Sound starts only after user interaction.
-- [Sound Lab](https://talhabarnar.github.io/StarRanger/soundlab.html?v=29) lets players audition the actual in-game effects. Gameplay mechanics unchanged.
+- [Sound Lab](https://talhabarnar.github.io/StarRanger/soundlab.html?v=30) lets players audition the actual in-game effects. Gameplay mechanics unchanged.
 
 ### v0.28.0 - Worlds Beyond
 - Eight genuinely different procedural environments: black hole, volcanic lava, dense fog, frozen mountains, lightning storm, crystal forests, open ocean and desert dunes.
-- World selector and [Planet Atlas](https://talhabarnar.github.io/StarRanger/worlds.html?v=29) support immediate preview/flight. AUTO rotates worlds through sectors; each seed varies terrain. Weather stays behind the ships for readability, without changing gameplay.
+- World selector and [Planet Atlas](https://talhabarnar.github.io/StarRanger/worlds.html?v=30) support immediate preview/flight. AUTO rotates worlds through sectors; each seed varies terrain. Weather stays behind the ships for readability, without changing gameplay.
 - Background generation remains cached and worker-driven on HTTP(S), with an offline fallback. Worker graphics URL now synchronized to the current version.
 
 ### v0.29.0 - Cinematic Horizons
 - Three remastered backgrounds: turbulent gravitationally lensed accretion disk, shaded volcanic canyon with molten river, and atmospheric fog valley. Designed and rendered locally with the original procedural graphics generator in render-cinematic.py (artistic visual effects, not a scientific simulation).
 - Lightweight WebP scene textures with subtle camera movement, a readability color grade and existing animated weather. All remaining five themes preserve V28; the original procedural render remains the fallback if a texture fails to load. Combat gameplay and audio remain unchanged.
+
+### v0.30.0 - Nexus Engine
+- Optional WebGL2 background renderer featuring a dynamic turbulent accretion disk, seven actual 3D terrain meshes, perspective camera motion, real-time shading, material emission, framebuffer bloom and color grading, fog, cloud layers, moving ocean waves and aurora. All eight worlds have distinct GPU palettes/materials.
+- Graphics quality controls tune GPU scene resolution and update rate. The existing cinematic/procedural Canvas renderer remains available on unsupported GPUs or context loss. Ships, sprite atlas, weapons, controls and audio are unchanged. No external runtime library.
