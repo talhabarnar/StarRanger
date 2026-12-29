@@ -9,7 +9,7 @@ const materials={
  rose:{rgb:[255,106,189],emissive:true}, navy:{rgb:[24,47,78],metal:.88}, white:{rgb:[230,243,250],emissive:true}
 };
 function profile(levels={}){const tier=(v,max)=>Math.min(max,Math.max(0,Math.floor(Number(v)||0)));return {damage:tier(levels.damage,3),fire:tier(levels.fire,3),speed:tier(levels.speed,3),spread:tier(levels.spread,2),shield:tier(levels.shield,3),hull:tier(levels.hull,3)}}
-function hullFinish(x,y,z,m,type,wear=0){if(m.emissive||m===materials.darkglass)return {tone:1,add:0};const ax=Math.abs(x),metal=m.metal||0,fract=v=>v-Math.floor(v),hash=(a,b)=>((Math.imul(a,374761393)^Math.imul(b,668265263))>>>0)/4294967295;const rough=hash(Math.floor(x*8.1),Math.floor(y*8.1)),grain=Math.sin(y*20.4+x*.33)*.5+.5,panel=.5+.27*Math.sin(x*.24+y*.15)+.16*Math.cos(y*.31-x*.08),top=clamp((z-1)/6);let mod=1+(panel-.5)*(.065+.03*metal)*top,add=(rough-.5)*2.6+(grain-.5)*2.2*metal;const seam=Math.min(fract((ax+.32+Math.sin(y*.14)*.7)/7.2),1-fract((ax+.32+Math.sin(y*.14)*.7)/7.2));const cross=Math.min(fract((y+2.3+.035*ax*ax)/10.4),1-fract((y+2.3+.035*ax*ax)/10.4));if(ax>6&&top>.4&&m!==materials.black&&m!==materials.graphite){const line=Math.max(clamp(1-seam/.034),clamp(1-cross/.028)*.6);mod-=line*.23;add+=clamp(1-Math.abs(seam-.055)/.023)*5.6;const boltX=fract((ax+.7)/7.2)-.5,boltY=fract((y+1.9)/10.4)-.5;const rivet=Math.hypot(boltX*7.2,boltY*10.4);mod-=clamp(1-rivet/.27)*.20;add+=clamp(1-Math.abs(rivet-.29)/.13)*6*metal}const strip=fract((ax+y*.32+28)*.16);if(type!=="player"&&ax>15&&ax<28&&y>-6&&y<8&&m!==materials.navy&&m!==materials.black&&m!==materials.graphite&&strip>.64)mod*=.84;const edgeWear=clamp((ax-12)/18)*clamp((rough-.78)*5);add+=edgeWear*11*metal;if(wear>0){const d1=Math.hypot((x-14)*.83,(y-7)*1.22),d2=Math.hypot((x+17)*1.1,(y+5)*.85),scar=clamp(1-d1/8.4)+(wear>1?clamp(1-d2/9.2):0);mod*=1-clamp(scar)*(.45+wear*.09);add+=scar*rough*17;const scratches=fract(x*1.4+y*.31);if(scar>.12&&scratches>.91)add+=20*scar}return {tone:mod,add}}
+function hullFinish(x,y,z,m,type,wear=0){if(m.emissive||m===materials.darkglass)return {tone:1,add:0};const ax=Math.abs(x),metal=m.metal||0,fract=v=>v-Math.floor(v),hash=(a,b)=>((Math.imul(a,374761393)^Math.imul(b,668265263))>>>0)/4294967295;const rough=hash(Math.floor(x*8.1),Math.floor(y*8.1)),grain=Math.sin(y*20.4+x*.33)*.5+.5,panel=.5+.27*Math.sin(x*.24+y*.15)+.16*Math.cos(y*.31-x*.08),top=clamp((z-1)/6);let mod=1+(panel-.5)*(.065+.03*metal)*top,add=(rough-.5)*2.6+(grain-.5)*3.8*metal;const seam=Math.min(fract((ax+.32+Math.sin(y*.14)*.7)/7.2),1-fract((ax+.32+Math.sin(y*.14)*.7)/7.2));const cross=Math.min(fract((y+2.3+.035*ax*ax)/10.4),1-fract((y+2.3+.035*ax*ax)/10.4));if(ax>6&&top>.4&&m!==materials.black&&m!==materials.graphite){const line=Math.max(clamp(1-seam/.034),clamp(1-cross/.028)*.6);mod-=line*.30;add+=clamp(1-Math.abs(seam-.055)/.023)*8.8;const boltX=fract((ax+.7)/7.2)-.5,boltY=fract((y+1.9)/10.4)-.5;const rivet=Math.hypot(boltX*7.2,boltY*10.4);mod-=clamp(1-rivet/.27)*.20;add+=clamp(1-Math.abs(rivet-.29)/.13)*6*metal}const strip=fract((ax+y*.32+28)*.16);if(type!=="player"&&ax>15&&ax<28&&y>-6&&y<8&&m!==materials.navy&&m!==materials.black&&m!==materials.graphite&&strip>.64)mod*=.84;const edgeWear=clamp((ax-12)/18)*clamp((rough-.78)*5);add+=edgeWear*11*metal;if(wear>0){const d1=Math.hypot((x-14)*.83,(y-7)*1.22),d2=Math.hypot((x+17)*1.1,(y+5)*.85),scar=clamp(1-d1/8.4)+(wear>1?clamp(1-d2/9.2):0);mod*=1-clamp(scar)*(.45+wear*.09);add+=scar*rough*17;const scratches=fract(x*1.4+y*.31);if(scar>.12&&scratches>.91)add+=20*scar}return {tone:mod,add}}
 // Serial stencil and contrasting paint are bonded to model-space hull coordinates.
 const stencilDigits=["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001","111100111001111","111100111101111","111001010010010","111101111101111","111101111001111"];
 function stencilAt(x,y,n){const xx=Math.floor(x*1.65),yy=Math.floor(y*1.65);return yy>=0&&yy<5&&xx>=0&&xx<3&&stencilDigits[n][yy*3+xx]==="1"}
@@ -74,8 +74,38 @@ function model(type,levels={}){
  function pair(poly,z,h,top,edge,be=.1){for(const d of [-1,1])panel(poly.map(([x,y])=>[x*d,y]),z,h,top,edge,be)}
  function band(x1,y1,x2,y2,w,z,h,mat){const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l*w/2,ny=dx/l*w/2;panel([[x1+nx,y1+ny],[x2+nx,y2+ny],[x2-nx,y2-ny],[x1-nx,y1-ny]],z,h,mat,mat,.03)}
  function pairBand(x1,y1,x2,y2,w,z,h,mat){for(const d of [-1,1])band(d*x1,y1,d*x2,y2,w,z,h,mat)}
- function cockpit(x,y,rx,ry,z,height,edge){dome(x,y,rx*1.20,ry*1.035,z-.35,height*.64,edge,"graphite");dome(x,y,rx,ry,z+.15,height,"darkglass",edge);
-   band(x-rx*.39,y-ry*.52,x-rx*.26,y+ry*.34,.45,z+height*.92,.10,"white");
+ function cockpit(x,y,rx,ry,z,height,edge){
+   // Separate canopy archetypes; their geometry remains inside the central hull.
+   function shell(p,roof=height*.66){
+     const q=p.map(([a,b])=>[x+a*rx,y+b*ry]);
+     panel(q,z-.18,height*.41,edge,"graphite",.08);
+     bevel(q.map(([a,b])=>[mix(a,x,.12),mix(b,y,.10)]),z+height*.30,roof,"darkglass",edge,.10);
+   }
+   if(isPlayer){
+     dome(x,y,rx*1.25,ry*1.035,z-.35,height*.64,edge,"graphite");
+     dome(x,y,rx,ry,z+.15,height,"darkglass",edge);
+     band(x-rx*.45,y-ry*.52,x-rx*.27,y+ry*.30,.40,z+height*.91,.10,"ice");
+   }else if(kind===0&&!alt){
+     shell([[0,-.98],[.72,-.56],[.88,.32],[.52,.83],[0,1],[-.52,.83],[-.88,.32],[-.72,-.56]],height*.60);
+     band(x-rx*.68,y+ry*.27,x+rx*.68,y+ry*.27,.40,z+height*.97,.05,"titanium");
+   }else if(kind===0&&alt){
+     dome(x,y,rx*1.12,ry*.91,z-.28,height*.62,edge,"navy");
+     for(const d of [-1,1])dome(x+d*rx*.42,y,rx*.47,ry*.92,z+.15,height*.91,"darkglass",edge);
+     band(x,y-ry*.70,x,y+ry*.70,.42,z+height*.82,.12,"titanium");
+   }else if(kind===1&&!alt){
+     shell([[-.64,-.96],[.64,-.96],[1,-.40],[.86,.50],[.52,.89],[-.52,.89],[-.86,.50],[-1,-.40]],height*.58);
+     band(x-rx*.80,y-ry*.15,x+rx*.80,y-ry*.15,.56,z+height*.92,.08,"brass");
+   }else if(kind===1&&alt){
+     shell([[-.86,-.88],[.86,-.88],[.98,-.10],[.63,.88],[-.63,.88],[-.98,-.10]],height*.47);
+     band(x-rx*.71,y+ry*.16,x+rx*.71,y+ry*.16,.64,z+height*.89,.11,"titanium");
+     band(x,y-ry*.70,x,y+ry*.62,.38,z+height*.86,.10,"brass");
+   }else if(kind===2&&!alt){
+     shell([[0,-1],[.8,-.48],[1,.06],[.59,.67],[0,.91],[-.59,.67],[-1,.06],[-.8,-.48]],height*.65);
+     band(x-rx*.56,y+.1*ry,x+rx*.56,y+.1*ry,.44,z+height*.96,.09,"violet");
+   }else{
+     shell([[0,-1.06],[.50,-.71],[.76,-.13],[.64,.49],[0,1],[-.64,.49],[-.76,-.13],[-.50,-.71]],height*.65);
+     band(x,y-ry*.62,x,y+ry*.52,.34,z+height*.95,.1,"violet");
+   }
  }
  function thrust(x,y,rx,ry,z,metal,glow){
    panel([[x-rx,y-ry],[x+rx,y-ry],[x+rx*.88,y+ry*.42],[x+rx*.50,y+ry],[x-rx*.50,y+ry],[x-rx*.88,y+ry*.42]],z,1.8,metal,"graphite",.06);
@@ -265,6 +295,15 @@ function model(type,levels={}){
    tiles(20,0,7.8,3,3.4,2.6,"titanium");edgeRail(21,-28,8.45,5,7,"rose");
    pair([[12,3],[17,3],[20,7],[15,9]],7.46,.75,"violet","navy",.12);
  }
+ // Class-specific faceted badge and sensor housings. Small inset plates remain in the original outline.
+ function crest(x,y,z,rx,ry,col){panel([[x,y-ry],[x+rx,y-.22*ry],[x+rx*.6,y+ry*.75],[x,y+ry],[x-rx*.6,y+ry*.75],[x-rx,y-.22*ry]],z,.42,"navy","graphite",.10);band(x,y-ry*.52,x,y+ry*.49,.58,z+.58,.10,col)}
+ if(isPlayer){crest(0,9.1,8.35,2.7,3.3,"ice");pairBand(8,3,10,9,.52,8.05,.12,"silver")}
+ else if(kind===0&&!alt){crest(0,12,8.03,2.5,3.2,"ice")}
+ else if(kind===0&&alt){crest(0,12,8.45,2.8,3.2,"ice")}
+ else if(kind===1&&!alt){crest(0,10.5,10.71,2.8,3.4,"amber")}
+ else if(kind===1&&alt){crest(0,15,11.10,3.0,3.2,"amber")}
+ else if(kind===2&&!alt){crest(0,12.3,11.7,3,3.4,"rose")}
+ else {crest(0,13,10.84,3.2,3.5,"rose")}
  if(isPlayer){const u=profile(levels);
    if(u.damage){pair([[4,-25],[5.5,-22],[7,-12],[5,-8]],6.9,1.5+u.damage*.24,"titanium","graphite");pairBand(5,-21,6,-13,1.05,9.15,.25,u.damage>=3?"rose":u.damage>=2?"amber":"ice");dome(0,6,2.9,4.0,8.4,1.45,u.damage>=3?"rose":u.damage>=2?"amber":"ice","navy")}
    if(u.fire){for(const d of [-1,1]){panel([[d*12,-1],[d*18,4],[d*20,7],[d*14,9]],5.4,1.15,"copper","graphite");for(let j=0;j<u.fire;j++)band(d*(13+j*1.6),3+j,d*(15+j*1.6),5+j,1,6.6,.26,"amber")}}
@@ -297,7 +336,11 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
      const spread=.12+roughness*roughness*1.62,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.66)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);const rimBar=Math.exp(-((ry+.55)*(ry+.55)*7+(rz-.42)*(rz-.42)*1.8)/(spread*.50))*clamp((rx+.75)*.8);
      const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.10+.75*key+.14*fill+.22*rim+.10*sky;
      const coat=glass?70:24,brush=Math.sin(sx*1.8+sy*17)*.65,materialTone=ambient*finish.tone,gloss=softbox*(metal*115+coat)+strip*(metal*76+coat*.5)+rimBar*(metal*44+coat*.3),edgeGlow=(sky*34+kick*66)*reflect;
-     if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*53+strip*32+rimBar*20+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=rgb[0]*materialTone+gloss*.94+edgeGlow*.77+finish.add+brush;data[j+1]=rgb[1]*materialTone+gloss*.98+edgeGlow*.93+finish.add+brush;data[j+2]=rgb[2]*materialTone+gloss*1.13+edgeGlow*1.38+finish.add+brush;}data[j+3]=255;
+     if(glass){const k=type==="player"?-1:parseInt(type,10),edge=clamp((1-pz)*1.3),tint=.47+.40*key+.24*pz,reflection=softbox*63+strip*29+rimBar*22+fresnel*28;
+     const glassTint=k===1?[65,48,29]:k===2?[43,26,97]:k===0?[14,76,91]:[14,72,120];
+     const glint=clamp(1-Math.abs(sx+1.35+sy*.08)/.48)*clamp(1-Math.abs(sy+9.8)/10)*22;
+     const instrument=clamp(1-Math.abs(sx-1.35)/.64)*clamp(1-Math.abs(sy+2)/3.2)*17,arc=clamp(1-Math.abs(sy+12.5+sx*sx*.20)/.42)*clamp(1-Math.abs(sx)/4.4)*13;
+     data[j]=glassTint[0]*tint+reflection*.73+edge*8+glint*.62+arc*.22;data[j+1]=glassTint[1]*tint+reflection*.92+edge*15+instrument+glint*.94+arc*.74;data[j+2]=glassTint[2]*tint+reflection*1.20+edge*23+instrument*1.50+glint*1.14+arc*1.1;}else{data[j]=rgb[0]*materialTone+gloss*.94+edgeGlow*.77+finish.add+brush;data[j+1]=rgb[1]*materialTone+gloss*.98+edgeGlow*.93+finish.add+brush;data[j+2]=rgb[2]*materialTone+gloss*1.13+edgeGlow*1.38+finish.add+brush;}data[j+3]=255;
    }
  }
  // Local two-scale depth relief, contact shadows, and small polished rim highlights.

@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.25.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=25)
+## [PLAY NOW - V0.26.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=26)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.25.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.25.0.zip)
+[Download V0.26.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.26.0.zip)
 
 An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. All game graphics are drawn with original Canvas vector shapes. No external assets, ROMs, dependencies, or copied game code. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.25.0)](https://talhabarnar.github.io/StarRanger/?v=25)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.26.0)](https://talhabarnar.github.io/StarRanger/?v=26)** - launch the game directly in your browser.
 
-For offline play, download the V0.25.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.26.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -131,3 +131,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.25.0 - Aurora Wing
 - Seven original class-specific, spline-lofted sculpted hull sections, segmented engine rings and additional metallic studio reflection lobes.
 - Preserved established ship classes, combat, hitboxes, upgrade paths and 171-pose sprite atlas runtime.
+
+### v0.26.0 - Celestial Foundry
+- Seven class-specific canopy architectures: curved glass, angular scout visor, twin Manta windows, armor-framed heavy visors and command diamond canopies.
+- Reworked instrument reflections, subtle surface grain, inset shield-shaped flight sensors and distinct class markings. Existing gameplay remains unchanged.
