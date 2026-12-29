@@ -230,17 +230,22 @@ function renderShip(type,size=320,bank=0,levels={},view={}){
      const rx=2*pz*px,ry=2*pz*py,rz=2*pz*pz-1,sky=clamp(.55-.32*ry+.25*rz),key=clamp(-.48*px-.48*py+.73*pz),fill=clamp(.64*px-.35*py+.34*pz),rim=clamp(.36*px+.72*py+.25*pz);
      const d1=(rx+.42)*(rx+.42)*.70+(ry+.36)*(ry+.36)*2.8+(rz-.83)*(rz-.83)*.80,d2=(rx-.70)*(rx-.70)*1.7+(ry-.15)*(ry-.15)*.37+(rz-.65)*(rz-.65)*.65,d3=(ry-.76)*(ry-.76)*5+(rz-.45)*(rz-.45)*.55;
      const spread=.14+roughness*roughness*1.65,softbox=Math.exp(-d1/spread),strip=Math.exp(-d2/(spread*.7)),kick=Math.exp(-d3/spread)*clamp((rx+.9)*.7);
-     const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.23+.54*key+.17*fill+.23*rim+.14*sky;
-     const coat=glass?58:18,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*70+coat)+strip*(metal*33+coat*.5),edgeGlow=(sky*28+kick*39)*reflect;
+     const f0=glass?.055:.035+metal*.26,fresnel=f0+(1-f0)*Math.pow(1-clamp(pz),5),reflect=(.36+metal*.55)*fresnel,ambient=.16+.62*key+.18*fill+.26*rim+.13*sky;
+     const coat=glass?58:20,brush=Math.sin(sx*1.8+sy*17)*.55,materialTone=ambient*finish.tone,gloss=softbox*(metal*75+coat)+strip*(metal*42+coat*.5),edgeGlow=(sky*30+kick*49)*reflect;
      if(glass){const edge=clamp((1-pz)*1.3),frame=Math.max(clamp(1-Math.abs(sx)/.28)*.58,clamp(1-Math.abs(sy+4.6+sx*sx*.055)/.29)*.65),tint=.50+.34*key+.22*pz,reflection=softbox*42+strip*24+fresnel*30,display=clamp(1-Math.abs(sx+1.4)/.64)*clamp(1-Math.abs(sy+3)/2.8)*12;const shade=(1-frame)*tint;const k=type==="player"?-1:parseInt(type,10),glassTint=k===1?[72,53,30]:k===2?[49,27,91]:k===0?[20,78,83]:[18,77,114];data[j]=glassTint[0]*shade+reflection*.75+edge*9;data[j+1]=glassTint[1]*shade+reflection*.93+edge*13+display;data[j+2]=glassTint[2]*shade+reflection*1.25+edge*21+display*1.8;}else{data[j]=m.rgb[0]*materialTone+gloss*.86+edgeGlow*.8+finish.add+brush;data[j+1]=m.rgb[1]*materialTone+gloss*.96+edgeGlow*.90+finish.add+brush;data[j+2]=m.rgb[2]*materialTone+gloss*1.12+edgeGlow*1.34+finish.add+brush;}data[j+3]=255;
    }
  }
- // Screen-space contact shadows and edge highlights at armor steps.
- const radius=Math.max(1,Math.round(scale*.55));
- for(let y=radius;y<size-radius;y++)for(let x=radius;x<size-radius;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0;for(const off of [-radius,radius,-radius*size,radius*size]){const other=depth[i+off];if(other>-1e8){occlusion+=clamp((other-z-0.25)/2.6);edgeLight+=clamp((z-other-.36)/2.4)}else edgeLight+=.45}const shadow=1-.18*Math.min(2.8,occlusion),highlight=Math.min(17,edgeLight*6);for(let c=0;c<3;c++)data[j+c]=data[j+c]*shadow+highlight*(c===2?1:.82)}
+ // Local two-scale depth relief, contact shadows, and small polished rim highlights.
+ const radius=Math.max(1,Math.round(scale*.42)),wide=Math.max(radius+1,Math.round(scale*.92)),offsets=[-radius,radius,-radius*size,radius*size,-wide,wide,-wide*size,wide*size],soft=v=>v>222?222+33*(1-Math.exp(-(v-222)/33)):v;
+ for(let y=wide;y<size-wide;y++)for(let x=wide;x<size-wide;x++){const i=y*size+x,j=i*4;if(!data[j+3]||emission[i])continue;const z=depth[i];let occlusion=0,edgeLight=0,edgeCount=0;
+ for(let k=0;k<offsets.length;k++){const other=depth[i+offsets[k]],weight=k<4?1:.34;if(other>-1e8){occlusion+=weight*clamp((other-z-.18)/2.2);edgeLight+=weight*clamp((z-other-.27)/1.9)}else if(k<4){edgeCount++;edgeLight+=.55}}
+ const shadow=1-.17*Math.min(2.9,occlusion),highlight=Math.min(21,edgeLight*6.5),silhouette=1-edgeCount*.027;
+ for(let c=0;c<3;c++)data[j+c]=soft((data[j+c]*shadow+highlight*(c===2?1:.85))*silhouette)
+ }
  return data;
 }
-function renderAA(type,size=256,bank=0,levels={},view={}){const hi=renderShip(type,size*2,bank,levels,view),out=new Uint8ClampedArray(size*size*4),stride=size*2*4;for(let y=0;y<size;y++)for(let x=0;x<size;x++){let i=y*2*stride+x*8,offs=[i,i+4,i+stride,i+stride+4],a=0,r=0,g=0,b=0;for(const j of offs){const w=hi[j+3]/255;a+=w;r+=hi[j]*w;g+=hi[j+1]*w;b+=hi[j+2]*w}const v=(y*size+x)*4;if(a>0){out[v]=r/a;out[v+1]=g/a;out[v+2]=b/a;out[v+3]=a*255/4}}return out}
+function renderAA(type,size=256,bank=0,levels={},view={}){const hi=renderShip(type,size*2,bank,levels,view),out=new Uint8ClampedArray(size*size*4),stride=size*2*4;for(let y=0;y<size;y++)for(let x=0;x<size;x++){let i=y*2*stride+x*8,offs=[i,i+4,i+stride,i+stride+4],a=0,r=0,g=0,b=0;for(const j of offs){const w=hi[j+3]/255;a+=w;r+=hi[j]*w;g+=hi[j+1]*w;b+=hi[j+2]*w}const v=(y*size+x)*4;if(a>0){out[v]=r/a;out[v+1]=g/a;out[v+2]=b/a;out[v+3]=a*255/4}}// Alpha-aware restrained detail recovery: preserve soft edges and never sharpen transparent margins.
+ const raw=out.slice();for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){const j=(y*size+x)*4,neighbors=[j-4,j+4,j-size*4,j+size*4];if(raw[j+3]<250||neighbors.some(n=>raw[n+3]<245))continue;for(let c=0;c<3;c++){let avg=0;for(const n of neighbors)avg+=raw[n+c];avg*=.25;out[j+c]=raw[j+c]+clamp((raw[j+c]-avg)*.23,-9,9)}}return out}
 function spriteCanvas(doc,type,bank=0,levels={},wear=0){const s=256,cv=doc.createElement("canvas");cv.width=cv.height=s;const ctx=cv.getContext("2d"),im=ctx.createImageData(s,s);im.data.set(renderAA(type,s,bank,levels,{wear}));ctx.putImageData(im,0,0);return cv}
 const api={renderShip,renderAA,spriteCanvas,model,profile};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.GalaxyShips=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

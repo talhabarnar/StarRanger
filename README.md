@@ -110,3 +110,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.21.0 Vector Aerowing
 - Seven distinct swept, spline-lofted airfoil planforms and layered wing-tip fairings.
 - Class-matched canopy colors and existing machined detail; all 171 gameplay sprites re-baked.
+
+### v0.22.0 Crystal Fleet
+- 256px baked game cells (78% more source pixels than 192px), 512px fleet previews, and 1024px supersampled hangar inspection.
+- Two-scale depth relief and restrained alpha-aware detail recovery, brighter material separation, and polished edges.
+- Hangar slider preview settles to full detail; runtime ships remain pre-baked.

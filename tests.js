@@ -48,7 +48,7 @@ let fleetTriangleCount=0;for(const id of ["player",0,1,2,"0-alt","1-alt","2-alt"
 
 // Atlas runtime regression: all stock/enemy poses must avoid mesh rasterization.
 const atlasFrames=[],atlasElements=new Map(),atlasDraws=[];let meshCalls=0,previewCalls=0;
-class FakeImage{set src(s){this.url=s;this.width=s.includes("fleet-atlas")?1728:1536;this.height=s.includes("fleet-atlas")?3648:384;this.onload?.()}get src(){return this.url}}
+class FakeImage{set src(s){this.url=s;this.width=s.includes("fleet-atlas")?3072:2048;this.height=s.includes("fleet-atlas")?3840:512;this.onload?.()}get src(){return this.url}}
 const atlasCtx=new Proxy(canvasContext,{get(o,k){if(k==="drawImage")return (...a)=>{if(a[0] instanceof FakeImage&&a[0].url.includes("fleet-atlas"))atlasDraws.push(a.slice(1,5));};return o[k]}});
 const ae=id=>{if(!atlasElements.has(id))atlasElements.set(id,{textContent:"",style:{},classList:{toggle(){}},setAttribute(){},getContext(){return atlasCtx}});return atlasElements.get(id)};
 const atlasEnv={console,AudioContext:FakeAudio,Image:FakeImage,document:{getElementById:ae,querySelectorAll:()=>[],createElement:()=>ae("offscreen")},localStorage:{getItem:()=>null,setItem(){}},performance:{now:()=>0},requestAnimationFrame:f=>atlasFrames.push(f),addEventListener(){}};
@@ -59,5 +59,5 @@ for(let i=1;i<=240;i++)atlasFrames.shift()(i*30);assert.equal(meshCalls,0);asser
 const uniqueCells=new Set();for(let kind=0;kind<3;kind++)for(let skin=0;skin<=1;skin++)for(let wear=0;wear<3;wear++)for(let b=-24;b<=24;b+=6){uniqueCells.add(at.atlasCell(kind,false,b,skin,wear).join(","));at.drawSprite(kind,false,b,skin,wear,0,0,70)}for(let b=-24;b<=24;b+=6){uniqueCells.add(at.atlasCell(0,true,b,0,0).join(","));at.drawSprite(0,true,b,0,0,0,0,86)}assert.equal(uniqueCells.size,171);assert.equal(meshCalls,0);
 ae("quality").onclick();assert.equal(ae("game").width,1440);ae("quality").onclick();assert.equal(ae("game").width,720);ae("quality").onclick();assert.equal(ae("game").width,1440);
 at.g.levels.speed=2;at.refreshPlayerProfile();assert.equal(meshCalls,5);for(let b=-24;b<=24;b+=6)at.drawSprite(0,true,b,0,0,0,0,86);assert.equal(meshCalls,5);
-for(const [f,w,h] of [["fleet-atlas.png",1728,3648],["fleet-dossier.png",1536,384]]){const p=fs.readFileSync(f);assert.equal(p.readUInt32BE(16),w);assert.equal(p.readUInt32BE(20),h)}
+for(const [f,w,h] of [["fleet-atlas.png",3072,3840],["fleet-dossier.png",2048,512]]){const p=fs.readFileSync(f);assert.equal(p.readUInt32BE(16),w);assert.equal(p.readUInt32BE(20),h)}
 console.log("PASS: 171 distinct atlas cells, 240 active slow frames with zero stock mesh renders, adaptive resolution, all quality modes and five prepared upgrade poses.");
