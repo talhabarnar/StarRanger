@@ -89,3 +89,6 @@ Rounded Bezier hull corners and layered smooth-normal bevels replace angular arm
 
 ### Version 0.16.0 - Chrome Horizon
 Continuous multi-light metal and canopy reflections, roughness-dependent highlights, curved panel seams, denser rounded armor shoulders and sculpted crowns with continuous shading, plus rounded illuminated sensor strips. All six enemy variants and the Ranger use the new renderer; unchanged gameplay and true supersampled sprite edges.
+
+### Version 0.17.0 - Organic Fleet
+Seven all-new curved central fuselages and mirrored wing-root shells, constructed from closed spline-sampled cross sections with smooth normals. Preserves armor layers, upgrades and class gameplay while reducing block-like silhouettes.
