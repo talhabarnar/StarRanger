@@ -14,3 +14,5 @@ canvas{width:auto;max-width:100%;height:auto;max-height:75vh;aspect-ratio:720/82
 
 /* Ion Fleet */
 .fleet-label{margin-top:14px}.fleet-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.fleet-grid>div{background:radial-gradient(ellipse at 50% 45%,#16334d,#0a1422 75%);border:1px solid #25465a;border-radius:6px;text-align:center;padding:3px 2px 6px;min-width:0}.fleet-grid canvas{width:100%;max-width:106px;max-height:none;aspect-ratio:1;display:block;margin:0 auto}.fleet-grid b{font:700 10px ui-monospace,monospace;color:#c7edea;display:block;letter-spacing:.05em}.fleet-grid small{display:block;color:#8ca8be;font-size:9px;letter-spacing:.06em}
+
+.hangar-link{display:block;color:#b8fff1;font:700 11px ui-monospace,monospace;letter-spacing:.05em;text-align:center;border:1px solid #47878d;background:#10323d;margin-top:8px;padding:8px;border-radius:5px;text-decoration:none}.hangar-link:hover{background:#205460}

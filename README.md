@@ -71,3 +71,6 @@ Versioned asset URLs prevent stale browser caches from mixing old and new game f
 
 ### Version 0.10.0 - Modular Ascension
 Six installed upgrades visibly alter the Ranger model: core, pulse accelerator, thrusters, extra beam emitters, shield emitters and hull reinforcement. The dossier updates after each upgrade. Energy exhaust, projectile color and shield ring segments reflect installed systems. Visual tiers are capped independently from gameplay to keep caching bounded.
+
+### Version 0.11.0 - Orbital Hangar
+Curved hull armor, vent lips, metallic rim reflections and additional sculpted detail. The new Orbital Hangar lets players inspect all four ships with interactive bank, pitch and rotation controls, compare factory and fully upgraded Ranger builds, and view 512px depth-rendered models. Open the hangar from the Fleet Dossier.
