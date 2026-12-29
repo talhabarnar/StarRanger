@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.27.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=27)
+## [PLAY NOW - V0.28.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=28)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.27.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.27.0.zip)
+[Download V0.28.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.28.0.zip)
 
 An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. All game graphics are drawn with original Canvas vector shapes. No external assets, ROMs, dependencies, or copied game code. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.27.0)](https://talhabarnar.github.io/StarRanger/?v=27)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.28.0)](https://talhabarnar.github.io/StarRanger/?v=28)** - launch the game directly in your browser.
 
-For offline play, download the V0.27.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.28.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -139,4 +139,9 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.27.0 - Sonic Frontier
 - 25 auditionable original procedural sound effects: different plasma weapon sounds, three enemy classes, flybys, armor hits, explosions, shield and upgrade cues.
 - Bounded polyphony, small random pitch variation, optional stereo panning and output compression; mute remains available. Sound starts only after user interaction.
-- [Sound Lab](https://talhabarnar.github.io/StarRanger/soundlab.html?v=27) lets players audition the actual in-game effects. Gameplay mechanics unchanged.
+- [Sound Lab](https://talhabarnar.github.io/StarRanger/soundlab.html?v=28) lets players audition the actual in-game effects. Gameplay mechanics unchanged.
+
+### v0.28.0 - Worlds Beyond
+- Eight genuinely different procedural environments: black hole, volcanic lava, dense fog, frozen mountains, lightning storm, crystal forests, open ocean and desert dunes.
+- World selector and [Planet Atlas](https://talhabarnar.github.io/StarRanger/worlds.html?v=28) support immediate preview/flight. AUTO rotates worlds through sectors; each seed varies terrain. Weather stays behind the ships for readability, without changing gameplay.
+- Background generation remains cached and worker-driven on HTTP(S), with an offline fallback. Worker graphics URL now synchronized to the current version.
