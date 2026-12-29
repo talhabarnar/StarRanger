@@ -74,3 +74,6 @@ Six installed upgrades visibly alter the Ranger model: core, pulse accelerator, 
 
 ### Version 0.11.0 - Orbital Hangar
 Curved hull armor, vent lips, metallic rim reflections and additional sculpted detail. The new Orbital Hangar lets players inspect all four ships with interactive bank, pitch and rotation controls, compare factory and fully upgraded Ranger builds, and view 512px depth-rendered models. Open the hangar from the Fleet Dossier.
+
+### Version 0.12.0 - Rogue Armada
+Three new original enemy hull variants: Manta Scout, Bastion Corsair and Wraith Overseer. They spawn mixed with the original three classes in randomized formations, with distinct geometry, materials and engine positions. The hangar now contains seven models, including all six enemy hulls. Class HP, scores and hitboxes remain unchanged.

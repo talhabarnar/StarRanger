@@ -18,9 +18,41 @@ function model(type,levels={}){
  function dome(x,y,rx,ry,z,h,m,edge){const n=16;let rings=[];for(let j=0;j<4;j++){const a=j*Math.PI/6,r=Math.cos(a),height=z+h*Math.sin(a);rings.push(Array.from({length:n},(_,i)=>{let ang=i*Math.PI*2/n;return [x+rx*r*Math.cos(ang),y+ry*r*Math.sin(ang),height]}))}for(let j=0;j<3;j++)for(let i=0;i<n;i++){const k=(i+1)%n;tri(rings[j][i],rings[j][k],rings[j+1][k],j===0?edge:m);if(j<2)tri(rings[j][i],rings[j+1][k],rings[j+1][i],j===0?edge:m)}}
  function intake(x,y,rx,ry,z,lit){dome(x,y,rx,ry,z,.7,"black","titanium");for(let i=-1;i<=1;i++)rect(x+i*rx*.43,y,rx*.16,ry*1.15,z+.8,.22,i===0?lit:"graphite")}
  function engine(x,y,rx,ry,z,m,lit){bevel(Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return [x+rx*Math.cos(a),y+ry*Math.sin(a)]}),z,1.7,m,"graphite",.08);dome(x,y,rx*.67,ry*.62,z+1.75,.65,"black","titanium");dome(x,y,rx*.30,ry*.42,z+2.45,.52,lit,"navy"); for(const d of [-1,1])rect(x+d*rx*.75,y,rx*.18,ry*.6,z+1.9,.15,"silver")}
- const isPlayer=type==="player", kind=isPlayer?-1:Number(type);
+ const isPlayer=type==="player", alt=String(type).endsWith("-alt"),kind=isPlayer?-1:parseInt(type,10);
  const light=isPlayer||kind===0?"ice":kind===1?"amber":"rose";
  const accent=isPlayer?"cyan":kind===0?"cyan":kind===1?"copper":"violet";
+ if(alt){
+  if(kind===0){ // Manta: flattened swept crescent with turquoise sensor veins.
+   sides([[3,-13],[9,-20],[27,-8],[24,3],[16,13],[10,10],[5,20]],1.2,4.2,"jade","navy",.09);
+   sides([[9,-15],[24,-7],[20,0],[12,5],[8,1]],5.6,1.5,"titanium","graphite",.09);
+   sides([[14,-9],[23,-5],[18,0],[11,-2]],7.2,.6,"cyan","navy",.07);
+   sides([[7,4],[17,4],[19,10],[12,17],[8,14]],4.8,2.6,"graphite","jade",.13);
+   bevel([[0,-25],[7,-12],[8,5],[0,19],[-8,5],[-7,-12]],2.2,5.7,"navy","titanium",.09);
+   dome(0,-5,4.8,10,8,3.2,"darkglass","cyan");
+   for(const d of [-1,1]){engine(d*10,14.5,3.5,4.7,7,"jade","ice");intake(d*18,-4,2.5,4.2,8,"ice");for(let i=0;i<3;i++)rect(d*(11+i*2),-11+i,1.1,2.5,7.4,.2,"ice")}
+   rect(0,-9,1.2,6,11.1,.3,"ice");rect(0,6,3,3,8.5,.5,"ice");
+  }else if(kind===1){ // Bastion: separate armored outriggers, stout reactor spine.
+   sides([[8,-15],[15,-23],[24,-21],[28,-12],[27,12],[20,23],[10,20],[8,8]],1,5.4,"copper","graphite",.11);
+   sides([[12,-17],[21,-19],[25,-12],[24,-4],[13,-5]],6.6,1.8,"gold","brass",.09);
+   sides([[11,0],[26,-1],[26,12],[21,20],[12,15]],6.2,2.1,"graphite","brass",.11);
+   sides([[4,-1],[15,-5],[16,3],[7,8]],3,3.5,"silver","graphite",.07);
+   bevel([[0,-24],[6,-17],[6,17],[0,24],[-6,17],[-6,-17]],1.8,8.6,"titanium","graphite",.08);
+   dome(0,-8,4.1,8.8,10.4,2.2,"darkglass","copper");
+   for(const d of [-1,1]){dome(d*20,-7,4.6,9.3,8.1,2.7,"brass","gold");engine(d*20,16,5.1,6.8,8.3,"brass","amber");engine(d*5,17.2,2.4,4.8,8.4,"titanium","amber");for(let j=0;j<4;j++)rect(d*20,-10+j*2.25,3.0,.85,10.9,.2,"black");rect(d*25,-3,1.2,5.6,8.6,.3,"amber")}
+   rect(0,6,4.0,5,10.6,.5,"amber");
+  }else{ // Wraith: broad crescent and tall central command spine.
+   sides([[6,-8],[11,-22],[20,-30],[28,-23],[27,-7],[22,6],[12,18],[8,11]],1.2,5.6,"violet","navy",.10);
+   sides([[11,-17],[20,-25],[25,-21],[24,-12],[16,-6],[10,-9]],6.8,2,"silver","violet",.07);
+   sides([[14,-2],[23,-9],[26,-5],[21,6],[13,12]],6.9,1.8,"navy","graphite",.10);
+   sides([[9,7],[17,11],[15,22],[8,25],[6,17]],2.4,5.2,"violet","titanium",.10);
+   bevel([[0,-33],[7,-21],[9,3],[6,20],[0,28],[-6,20],[-9,3],[-7,-21]],2,8.6,"graphite","titanium",.10);
+   bevel([[0,-26],[5,-17],[5,12],[0,20],[-5,12],[-5,-17]],10.6,2.6,"violet","navy",.08);
+   dome(0,-11,3.9,10,13.4,3.4,"darkglass","violet");
+   dome(0,8,4.2,5,13.4,2.2,"rose","navy");
+   for(const d of [-1,1]){engine(d*9,20,3.9,6.8,7.7,"violet","rose");engine(d*21,1,3.3,4.8,8,"navy","rose");dome(d*20,-17,3.1,6.7,9,1.8,"violet","silver");for(let j=0;j<3;j++)rect(d*(13+j*2),-13+j*2,1.2,3.1,9.1,.3,"rose")}
+  }
+  return tris;
+ }
  if(isPlayer){
   sides([[4,-11],[10,-8],[29,11],[28,19],[20,23],[9,11]],1,3,"titanium","graphite",.12);
   sides([[8,-6],[12,-2],[25,11],[22,15],[12,8]],4,1.4,"silver","titanium",.07);
