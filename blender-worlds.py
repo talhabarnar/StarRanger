@@ -38,8 +38,8 @@ def terrain_material(k):
         stops=[(.12,(.016,.064,.10,1)),(.33,(.035,.15,.23,1)),(.43,(.105,.32,.45,1)),(.55,(.49,.69,.79,1)),(.69,(.85,.92,.97,1)),(.94,(.9,.96,1,1))]
     cr=ramp(n,l,a.outputs['Fac'],stops)
     mix=n.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=.43;l.new(cr,mix.inputs[1]);l.new(b.outputs['Color'],mix.inputs[2]);l.new(mix.outputs[0],p.inputs['Base Color'])
-    bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.51 if k=='lava' else .32;bump.inputs['Distance'].default_value=.25;l.new(b.outputs['Fac'],bump.inputs['Height'])
-    bump2=n.new('ShaderNodeBump');bump2.inputs['Strength'].default_value=.33;bump2.inputs['Distance'].default_value=.062;l.new(c.outputs['Fac'],bump2.inputs['Height']);l.new(bump.outputs['Normal'],bump2.inputs['Normal']);l.new(bump2.outputs['Normal'],p.inputs['Normal'])
+    bump=n.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.66 if k=='lava' else .40;bump.inputs['Distance'].default_value=.34;l.new(b.outputs['Fac'],bump.inputs['Height'])
+    bump2=n.new('ShaderNodeBump');bump2.inputs['Strength'].default_value=.39;bump2.inputs['Distance'].default_value=.082;l.new(c.outputs['Fac'],bump2.inputs['Height']);l.new(bump.outputs['Normal'],bump2.inputs['Normal']);l.new(bump2.outputs['Normal'],p.inputs['Normal'])
     if k=='ice':
         p.inputs['IOR'].default_value=1.33;p.inputs['Coat Weight'].default_value=.48;p.inputs['Coat Roughness'].default_value=.15
         p.inputs['Subsurface Weight'].default_value=.07
@@ -83,7 +83,7 @@ def channel(y,k):
     return (2.6*np.sin(y*.143+.68)+1.30*np.sin(y*.43)) if k=='lava' else (1.7*np.sin(y*.12+1.1)+.8*np.sin(y*.27))
 def landscape(k,mat):
     # Large fully modeled, textured canyon with broad foreground and jagged rock walls.
-    nx,ny=261,331
+    nx,ny=351,451
     xx,yy=np.meshgrid(np.linspace(-39,39,nx),np.linspace(-13,88,ny))
     seed=57 if k=='lava' else 179
     coarse=fbm(xx*.10,yy*.088,seed);mid=fbm(xx*.32,yy*.27,seed+89);fine=fbm(xx*1.26,yy*1.16,seed+223,4)
@@ -101,6 +101,9 @@ def landscape(k,mat):
         h+=3.2*np.exp(-((xx-9.1)**2/34+(yy-20)**2/62))*(.65+coarse)
         h+=1.9*valley*rid**2
     h+=.23*np.sin(xx*2.3+yy*.93)*valley*mid
+    erosion=fbm(xx*.85+mid*3,yy*.62,seed+552,5)
+    strata=np.sin((h*.73+xx*.085+yy*.043+erosion*.42)*10.)
+    h+=valley*(.48*(erosion-.49)+.17*strata*(.3+mid)+.13*fine)
     verts=np.stack([xx,yy,h],axis=-1).reshape(-1,3).tolist()
     faces=[(j*nx+i,j*nx+i+1,(j+1)*nx+i+1,(j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)]
     mesh_obj('Canyon geological relief | high-poly',verts,faces,mat,True)
@@ -124,14 +127,14 @@ def rock(name,loc,scale,mat,k):
     for p in o.data.polygons:p.use_smooth=(k=='lava')
     return o
 def deco(k,mat,xx,yy,h):
-    for i in range(100):
+    for i in range(142):
         y=rng.uniform(-5,65);side=rng.choice([-1,1]);x=float(channel(y,k))+side*rng.uniform(3.4,14)
         col=int(np.argmin(np.abs(xx[0]-x)));row=int(np.argmin(np.abs(yy[:,0]-y)));z=float(h[row,col])
         if k=='lava':
-            sz=rng.uniform(.25,1.3)*(1.5 if y<9 else .85)
+            sz=rng.uniform(.17,.85)*(1.2 if y<9 else .85)
             scale=(sz*rng.uniform(.9,1.6),sz*rng.uniform(.65,1.4),sz*rng.uniform(.9,2.7))
         else:
-            sz=rng.uniform(.3,1.55)*(1.25 if y<9 else .95)
+            sz=rng.uniform(.18,1.16)*(1.12 if y<9 else .90)
             scale=(sz*rng.uniform(.7,1.25),sz*rng.uniform(.65,1.35),sz*rng.uniform(1.6,3.8))
         rock(('Basalt spire ' if k=='lava' else 'Fractured ice spire ')+str(i),(x,y,z-.08),scale,mat,k)
 def area(name,loc,point,energy,color,size):
@@ -143,11 +146,13 @@ def sun(name,rotation,energy,color,angle):
 def volume(name,location,scale,k,density,cloud=False):
     m=bpy.data.materials.new(name);m.use_nodes=True;ns=m.node_tree.nodes;links=m.node_tree.links;ns.clear()
     out=ns.new('ShaderNodeOutputMaterial');p=ns.new('ShaderNodeVolumePrincipled')
-    p.inputs['Color'].default_value=(.48,.24,.13,1) if k=='lava' else (.53,.76,.91,1)
-    p.inputs['Anisotropy'].default_value=.26
+    p.inputs['Color'].default_value=(.49,.31,.21,1) if k=='lava' else (.63,.73,.88,1)
+    p.inputs['Anisotropy'].default_value=.44
     if cloud:
-        tex=ns.new('ShaderNodeTexCoord');a=noise(ns,links,tex.outputs['Generated'],3.4,4,.7)
-        mult=ns.new('ShaderNodeMath');mult.operation='MULTIPLY';links.new(a.outputs['Fac'],mult.inputs[0]);mult.inputs[1].default_value=density;links.new(mult.outputs[0],p.inputs['Density'])
+        tex=ns.new('ShaderNodeTexCoord');a=noise(ns,links,tex.outputs['Generated'],4.6,5,.7)
+        sub=ns.new('ShaderNodeVectorMath');sub.operation='SUBTRACT';links.new(tex.outputs['Generated'],sub.inputs[0]);sub.inputs[1].default_value=(.5,.5,.5)
+        length=ns.new('ShaderNodeVectorMath');length.operation='LENGTH';links.new(sub.outputs[0],length.inputs[0]);mask=ns.new('ShaderNodeMapRange');mask.clamp=True;mask.inputs['From Min'].default_value=.19;mask.inputs['From Max'].default_value=.50;mask.inputs['To Min'].default_value=1;mask.inputs['To Max'].default_value=0;links.new(length.outputs['Value'],mask.inputs['Value'])
+        combine=ns.new('ShaderNodeMath');combine.operation='MULTIPLY';links.new(a.outputs['Fac'],combine.inputs[0]);links.new(mask.outputs[0],combine.inputs[1]);mult=ns.new('ShaderNodeMath');mult.operation='MULTIPLY';links.new(combine.outputs[0],mult.inputs[0]);mult.inputs[1].default_value=density;links.new(mult.outputs[0],p.inputs['Density'])
     else:p.inputs['Density'].default_value=density
     links.new(p.outputs[0],out.inputs['Volume']);bpy.ops.mesh.primitive_cube_add(size=2,location=location);o=bpy.context.object;o.name=name;o.scale=scale;o.data.materials.append(m)
 def sky(k):
@@ -156,7 +161,7 @@ def sky(k):
     t=n.new('ShaderNodeTexCoord').outputs['Normal'];a=noise(n,l,t,3.9,5,.66);b=noise(n,l,t,11,4,.64)
     if k=='lava':stops=[(.12,(.008,.005,.013,1)),(.38,(.04,.014,.014,1)),(.56,(.20,.054,.027,1)),(.75,(.58,.24,.095,1)),(.92,(.88,.39,.18,1))]
     else:stops=[(.13,(.006,.020,.055,1)),(.36,(.025,.076,.17,1)),(.52,(.065,.20,.35,1)),(.70,(.21,.40,.55,1)),(.92,(.46,.65,.76,1))]
-    l.new(ramp(n,l,a.outputs['Fac'],stops),bg.inputs['Color']);bg.inputs['Strength'].default_value=.34 if k=='lava' else .25
+    l.new(ramp(n,l,a.outputs['Fac'],stops),bg.inputs['Color']);bg.inputs['Strength'].default_value=.24 if k=='lava' else .19
 def moon(k):
     # Distant planetary disc; hand-built surface noise and directional light.
     mat,p=default_mat('Distant moon | mottled mineral surface',(.27,.38,.48),.8)
@@ -175,7 +180,7 @@ def aurora():
     stretch=ns.new('ShaderNodeVectorMath');stretch.operation='MULTIPLY';stretch.inputs[1].default_value=(23,1.4,1);l.new(tex.outputs['UV'],stretch.inputs[0]);grain=noise(ns,l,stretch.outputs[0],2.6,3,.52)
     mult=ns.new('ShaderNodeMath');mult.operation='MULTIPLY';l.new(grain.outputs['Fac'],mult.inputs[0]);l.new(power.outputs[0],mult.inputs[1])
     opacity=ns.new('ShaderNodeMath');opacity.operation='MULTIPLY';opacity.inputs[1].default_value=.53;l.new(mult.outputs[0],opacity.inputs[0])
-    mix=ns.new('ShaderNodeMixShader');l.new(opacity.outputs[0],mix.inputs[0]);l.new(tr.outputs[0],mix.inputs[1]);l.new(em.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],out.inputs['Surface'])
+    mix=ns.new('ShaderNodeMixShader');edge=ns.new('ShaderNodeMath');edge.operation='MULTIPLY';edge.inputs[1].default_value=pi;l.new(sep.outputs['X'],edge.inputs[0]);fadeX=ns.new('ShaderNodeMath');fadeX.operation='SINE';l.new(edge.outputs[0],fadeX.inputs[0]);mask=ns.new('ShaderNodeMath');mask.operation='MULTIPLY';l.new(fadeX.outputs[0],mask.inputs[0]);l.new(opacity.outputs[0],mask.inputs[1]);l.new(mask.outputs[0],mix.inputs[0]);l.new(tr.outputs[0],mix.inputs[1]);l.new(em.outputs[0],mix.inputs[2]);l.new(mix.outputs[0],out.inputs['Surface'])
     for k in range(2):
         verts=[];n=161;rows=9
         for i in range(n):
@@ -200,32 +205,44 @@ def volcano(mat):
         for i in range(N):faces.append((j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i))
     mesh_obj('Distant stratovolcano with volcanic crater',verts,faces,mat,True)
 def camera(k):
-    bpy.ops.object.camera_add(location=(0.5,-9.2,7.6 if k=='lava' else 8.1));c=bpy.context.object;c.name='Vertical cinematography camera';c.rotation_euler=(Vector((.15,28,4.6 if k=='lava' else 5.2))-c.location).to_track_quat('-Z','Y').to_euler();c.data.lens=31;c.data.clip_end=160;bpy.context.scene.camera=c
+    bpy.ops.object.camera_add(location=(0.1,-10.0,11.4 if k=='lava' else 10.75));c=bpy.context.object;c.name='Vertical cinematography camera';c.rotation_euler=(Vector((.25,33,5.8 if k=='lava' else 6.2))-c.location).to_track_quat('-Z','Y').to_euler();c.data.lens=33;c.data.clip_end=160;bpy.context.scene.camera=c
 def setup(k):
     reset();scene=bpy.context.scene
     mat=terrain_material(k);xx,yy,h=landscape(k,mat);river(k,lava_material() if k=='lava' else ice_lake());deco(k,mat,xx,yy,h)
     sky(k);camera(k)
     if k=='lava':volcano(mat)
     if k=='lava':
-        sun('Warm volcanic dusk',(.35,-.60,-.55),1.10,(1,.64,.35),.14)
+        sun('Warm volcanic dusk',(.62,-.78,-.55),1.80,(1,.61,.32),.11)
         area('Hot molten river bounce',(1,5,4),(0,15,0),850,(1,.31,.085),11)
-        area('Cold sky fill',(-12,13,15),(1,14,2),3100,(.34,.52,1),18)
+        area('Cold sky fill',(-12,13,15),(1,14,2),2650,(.44,.59,1),18)
+        area('Distant crater rim',(10,57,16),(14,65,16),2800,(1,.23,.055),9)
         volume('Volcanic atmospheric particles',(0,29,8),(45,50,18),k,.0055)
-        volume('Distant drifting ash bank',(12,53,13),(18,20,11),k,.016,True)
+        volume('Distant drifting ash bank',(12,53,13),(18,20,11),k,.024,True)
+        for j in range(5):
+            volume('Volcano layered plume '+str(j),(14+j*1.8,65+j*1.2,20.0+j*3.0),(3.3+j*1.75,3.2+j*1.2,4.6+j*.82),k,.20-j*.022,True)
     else:
-        sun('Grazing polar twilight',(.65,-.86,.24),2.5,(.76,.89,1),.11)
-        area('Blue glacier key',(-14,2,19),(5,14,4),3500,(.45,.77,1),17)
+        sun('Grazing polar twilight',(.78,-.68,.24),2.45,(.86,.93,1),.09)
+        area('Blue glacier key',(-14,2,19),(5,14,4),2600,(.51,.74,1),17)
+        area('Emerald aurora reflected light',(0,31,19),(3,16,2),1400,(.34,1,.65),22)
         area('White moon rim',(13,40,26),(-4,14,3),2400,(.72,.88,1),22)
         volume('Cold atmospheric perspective',(0,29,9),(45,50,18),k,.0055)
-        volume('High drifting mist',(-15,43,12),(23,25,8),k,.012,True)
+        volume('High drifting mist',(-15,43,12),(23,25,8),k,.023,True)
+        volume('Low mist over the ice river',(0,19,1.1),(9,27,2.0),k,.052,True)
         moon(k);aurora()
-    scene.render.engine='CYCLES';scene.cycles.samples=24 if preview else 72;scene.cycles.use_denoising=True;scene.cycles.adaptive_threshold=.06
+    scene.render.engine='CYCLES';scene.cycles.samples=24 if preview else 96;scene.cycles.use_denoising=True;scene.cycles.adaptive_threshold=.06
     scene.cycles.max_bounces=5;scene.cycles.diffuse_bounces=2;scene.cycles.glossy_bounces=2;scene.cycles.volume_bounces=1
-    scene.render.resolution_x=1050;scene.render.resolution_y=1200;scene.render.resolution_percentage=60 if preview else 100
+    scene.render.resolution_x=1440;scene.render.resolution_y=1640;scene.render.resolution_percentage=50 if preview else 100
     scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.filepath=str(OUT/(k+('_preview' if preview else '')+'.png'))
     scene.view_settings.view_transform='AgX'
     try:scene.view_settings.look='AgX - Medium High Contrast'
     except: pass
+    try:
+        tree=bpy.data.node_groups.new('Film optics | highlight bloom','CompositorNodeTree');scene.compositing_node_group=tree
+        tree.interface.new_socket(name='Image',in_out='OUTPUT',socket_type='NodeSocketColor')
+        n=tree.nodes;l=tree.links;src=n.new('CompositorNodeRLayers');g=n.new('CompositorNodeGlare');g.inputs['Type'].default_value='Fog Glow'
+        g.inputs['Threshold'].default_value=1.0;g.inputs['Strength'].default_value=.38 if k=='lava' else .20;g.inputs['Size'].default_value=.55
+        out=n.new('NodeGroupOutput');l.new(src.outputs['Image'],g.inputs['Image']);l.new(g.outputs['Image'],out.inputs['Image'])
+    except Exception as e:print('Compositor optional fallback',e,flush=True)
     # Only use the existing RTX 4070 Ti, leaving any other adapter and CPU workloads untouched.
     try:
         pref=bpy.context.preferences.addons['cycles'].preferences;pref.compute_device_type='OPTIX';pref.refresh_devices();chosen=[]

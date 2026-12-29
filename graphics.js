@@ -83,8 +83,8 @@ function makeSpace(w,h,sector,mapSeed=0,selection="auto"){
  }return pixels
 }
 function backdropCanvas(doc,w,h,sector,mapSeed=0,selection="auto"){const cv=doc.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");const im=c.createImageData(w,h);im.data.set(makeSpace(w,h,sector,mapSeed,selection));c.putImageData(im,0,0);return cv}
-const studioAssets=Object.freeze({lava:"studio/lava.webp?v=31",ice:"studio/ice.webp?v=31"});
-const cinematicAssets=Object.freeze({blackhole:"cinema/blackhole.webp?v=29",lava:studioAssets.lava,fog:"cinema/fog.webp?v=29",ice:studioAssets.ice});
+const studioAssets=Object.freeze({blackhole:"studio/blackhole.webp?v=32",lava:"studio/lava.webp?v=32",ice:"studio/ice.webp?v=32"});
+const cinematicAssets=Object.freeze({blackhole:studioAssets.blackhole,lava:studioAssets.lava,fog:"cinema/fog.webp?v=29",ice:studioAssets.ice});
 const scenes=new Map();
 function loadCinema(id,onReady){
  if(!cinematicAssets[id]||typeof root.Image!=="function")return null;
@@ -100,7 +100,7 @@ function loadCinema(id,onReady){
 function drawCinema(ctx,w,h,id,time=0){
  const item=loadCinema(id);if(!item||!item.ready)return false;
  const img=item.img,iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;
- const zoom=Math.max(w/iw,h/ih)*(1.024+.011*Math.sin(time*.12));
+ const zoom=Math.max(w/iw,h/ih)*(1.03+.018*Math.sin(time*.11));
  const dw=iw*zoom,dh=ih*zoom,dx=(w-dw)/2+Math.sin(time*.15)*w*.005,dy=(h-dh)/2+Math.cos(time*.10)*h*.004;
  ctx.drawImage(img,dx,dy,dw,dh);
  // subtle exposure grade preserves sprite silhouettes and bright projectiles.
