@@ -2,6 +2,21 @@
 (function(root){"use strict";
 const THEMES=Object.freeze(["lava","ice"]),ROUTES=Object.freeze(["auto","orbit","surface"]);
 const urls={lava:{sky:"maps/lava_sky.webp",planet:"maps/lava_planet.webp",moon:"maps/lava_moon.webp",platform:"maps/lava_platform.webp",surface:"studio/lava.webp",mask:"maps/lava_flow_mask.png"},ice:{sky:"maps/ice_sky.webp",planet:"maps/ice_planet.webp",moon:"maps/ice_moon.webp",platform:"maps/ice_platform.webp",surface:"studio/ice.webp",mist:"maps/ice_mist.webp"}};
+// A coherent journey: enter a sector, fly below the atmosphere, then depart.
+const ITINERARY=Object.freeze([
+ ["lava","orbit","IGNIS / ORBITAL ARRIVAL"],["lava","surface","IGNIS / MOLTEN RIVER"],["lava","orbit","IGNIS / REFINERY TRANSIT"],
+ ["blackhole","orbit","EVENT HORIZON / GRAVITY WELL"],["fog","surface","VEIL / LOST VALLEY"],
+ ["ice","orbit","BOREAL / ORBITAL ARRIVAL"],["ice","surface","BOREAL / GLACIER PASS"],["ice","orbit","BOREAL / POLAR RELAY"],
+ ["storm","surface","TEMPEST / CLOUD FRONT"],["crystal","surface","PRISM / CRYSTAL FOREST"],
+ ["ocean","surface","ABYSS / OPEN WATER"],["desert","surface","SOLARA / DUNE SEA"]
+].map(a=>Object.freeze(a)));
+function journeyFor(wave=1,selection="auto",route="auto"){
+ wave=Math.max(1,Math.floor(wave)||1);
+ const auto=selection==="auto", index=(wave-1)%ITINERARY.length, cycle=Math.floor((wave-1)/ITINERARY.length)+1;
+ const a=auto?ITINERARY[index]:[selection,THEMES.includes(selection)?((wave-1)%3===1?"surface":"orbit"):(selection==="blackhole"?"orbit":"surface"),selection.toUpperCase()];
+ const mode=THEMES.includes(a[0])&&route!=="auto"&&ROUTES.includes(route)?route:a[1];
+ return Object.freeze({theme:a[0],mode,stage:auto?a[2]:a[2]+" / "+mode.toUpperCase(),index:auto?index+1:((wave-1)%3)+1,total:auto?ITINERARY.length:3,cycle:auto?cycle:Math.floor((wave-1)/3)+1,auto});
+}
 function hash(n){n=(n>>>0);n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return (n^(n>>>16))>>>0}
 function layoutFor(theme,wave=1,seed=0,route="auto",automatic=true){
  if(!THEMES.includes(theme))return null;wave=Math.max(1,Math.floor(wave)||1);const pass=automatic?Math.floor((wave-1)/8):wave-1;
@@ -26,7 +41,7 @@ function flowRenderer(doc,source,mask){
 }
 function create(doc){
  if(!doc||typeof root.Image!=="function")return null;const assets={};
- for(const theme of THEMES){assets[theme]={};for(const [k,url] of Object.entries(urls[theme])){const image=new root.Image(),a={im:image,ready:false,failed:false};image.onload=()=>{a.ready=true};image.onerror=()=>{a.failed=true};image.src=url+"?v=33";assets[theme][k]=a}}
+ for(const theme of THEMES){assets[theme]={};for(const [k,url] of Object.entries(urls[theme])){const image=new root.Image(),a={im:image,ready:false,failed:false};image.onload=()=>{a.ready=true};image.onerror=()=>{a.failed=true};image.src=url+"?v=34";assets[theme][k]=a}}
  let flow=null,flowTried=false,glowMask=null;
  const ready=(theme,keys)=>keys.every(k=>assets[theme][k]&&assets[theme][k].ready);
  const im=(theme,key)=>assets[theme][key].im;
@@ -35,10 +50,12 @@ function create(doc){
  function drawOrbit(ctx,w,h,l,t,pan){
   if(!ready(l.theme,["sky","planet","moon","platform"]))return false;
   const a=l.theme,mir=l.mirror,move=Math.sin(t*.17);
+  const compositions=[[-.065,.015,.94,-.025], [.065,-.038,1.08,.025],[-.025,-.10,1.13,-.045],[.045,.052,.88,.045]];
+  const [shiftX,shiftY,planetZoom,stationShift]=compositions[l.variant];
   drawLayer(ctx,im(a,"sky"),w,h,pan*w*.013+move*w*.005,Math.cos(t*.11)*h*.006,1.08,mir);
-  drawLayer(ctx,im(a,"planet"),w,h,l.planetOffset*w+pan*w*.036+move*w*.011,Math.sin(t*.12)*h*.013,1.02,mir);
-  drawLayer(ctx,im(a,"moon"),w,h,l.moonOffset*w+pan*w*.058+Math.sin(t*.21)*w*.016,Math.cos(t*.13)*h*.018,1.015,mir);
-  drawLayer(ctx,im(a,"platform"),w,h,pan*w*.006,l.platformShift*h+Math.sin(t*.15)*h*.011,1.015,mir);
+  drawLayer(ctx,im(a,"planet"),w,h,(l.planetOffset+shiftX)*w+pan*w*.036+move*w*.011,(shiftY+Math.sin(t*.12)*.013)*h,planetZoom,mir);
+  drawLayer(ctx,im(a,"moon"),w,h,(l.moonOffset-shiftX*.45)*w+pan*w*.058+Math.sin(t*.21)*w*.016,(shiftY*.4+Math.cos(t*.13)*.018)*h,1.015,mir);
+  drawLayer(ctx,im(a,"platform"),w,h,pan*w*.006,(l.platformShift+stationShift)*h+Math.sin(t*.15)*h*.011,1.085,mir);
   // Subtle tinted in-world ambient grade, not a foreground obstruction.
   ctx.fillStyle=a==="lava"?"rgba(4,2,8,.06)":"rgba(3,10,19,.045)";ctx.fillRect(0,0,w,h);
   return true;
@@ -55,5 +72,17 @@ function create(doc){
  }
  return {draw(ctx,w,h,theme,wave,seed,route,automatic,time,pan=0){const l=layoutFor(theme,wave,seed,route,automatic);if(!l)return null;let value=l.mode==="orbit"?drawOrbit(ctx,w,h,l,time,pan):drawSurface(ctx,w,h,l,time,pan);if(!value)return null;return {...l,backend:l.mode==="orbit"?"LAYERED BLENDER ORBIT":theme==="lava"?(value.animated?"LAVA FLOW / GPU":"LAVA FLOW COMPATIBILITY"):"GLACIER / DRIFTING MIST"}},isLoaded(theme,mode){return ready(theme,mode==="orbit"?["sky","planet","moon","platform"]:["surface"])}}
 }
-const api={THEMES,ROUTES,urls,layoutFor,create};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.StarRangerMaps=api;
+// Hold only a small copy of the clean background, never the gameplay frame.
+function createTransition(doc,w,h){
+ const old=doc.createElement("canvas");old.width=480;old.height=Math.round(480*h/w);const c=old.getContext("2d");
+ let key=null,last=-Infinity,start=-Infinity,valid=false;
+ return {apply(ctx,canvas,next,t){
+  if(key!==next){start=t;key=next;}
+  const elapsed=Math.max(0,t-start),p=Math.min(1,elapsed/1.15);
+  if(valid&&p<1){ctx.save();ctx.globalAlpha=(1-p)*(1-p)*(1+2*p);ctx.drawImage(old,0,0,w,h);ctx.restore();return p;}
+  if(!valid||t-last>.24){c.drawImage(canvas,0,0,canvas.width,canvas.height,0,0,old.width,old.height);valid=true;last=t;}
+  return 1;
+ }};
+}
+const api={THEMES,ROUTES,ITINERARY,journeyFor,urls,layoutFor,create,createTransition};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.StarRangerMaps=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

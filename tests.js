@@ -70,3 +70,14 @@ const cinematic=require("./graphics.js");assert.deepEqual(Object.keys(cinematic.
 const gpu=require("./gpu-worlds.js");assert.equal(gpu.IDS.length,8);for(let id=1;id<8;id++){const m=gpu.mesh(id,40);assert.equal(m.a.length,40*40*8);assert.equal(m.ix.length,39*39*6);assert(m.a.every(Number.isFinite));assert(m.ix.every(x=>x<1600));for(let j=3;j<m.a.length;j+=8)assert(Math.abs(Math.hypot(...m.a.slice(j,j+3))-1)<1e-5)}assert(gpu.create({createElement:()=>({getContext:()=>null})})===null);const vp=gpu.mul(gpu.perspective(.87),gpu.view([0,4,-2],[0,1,12]));assert(vp.every(Number.isFinite));console.log("PASS: eight GPU worlds, seven finite indexed terrain meshes, camera projection and WebGL compatibility fallback.");
 
 const maps=require("./map-worlds.js");for(const id of maps.THEMES){const a=maps.layoutFor(id,1,42,"auto",false),b=maps.layoutFor(id,2,42,"auto",false);assert.equal(a.mode,"orbit");assert.equal(b.mode,"surface");assert.deepEqual(a,maps.layoutFor(id,1,42,"auto",false));assert.equal(maps.layoutFor(id,2,42,"orbit",false).mode,"orbit");assert.equal(maps.layoutFor(id,2,42,"surface",false).mode,"surface");for(const path of Object.values(maps.urls[id]))assert(fs.existsSync(path));assert.equal(maps.layoutFor(id,9,42,"auto",true).mode,"surface");const variants=new Set(Array.from({length:40},(_,i)=>maps.layoutFor(id,3,i,"orbit",false).variant));assert.equal(variants.size,4)}assert.equal(maps.layoutFor("storm",1,2),null);console.log("PASS: deterministic independent map layouts, orbit/surface progression and all layer assets.");
+
+const itinerary=maps.ITINERARY;assert.equal(itinerary.length,12);assert.equal(new Set(itinerary.map(x=>x[0])).size,8);
+for(let i=1;i<=500;i++){const j=maps.journeyFor(i);assert.equal(j.index,(i-1)%12+1);assert.equal(j.cycle,Math.floor((i-1)/12)+1);assert.equal(j.theme,itinerary[(i-1)%12][0]);assert.equal(j.mode,itinerary[(i-1)%12][1]);}
+assert.deepEqual([1,2,3].map(w=>maps.journeyFor(w).mode),["orbit","surface","orbit"]);
+assert.deepEqual([6,7,8].map(w=>maps.journeyFor(w).mode),["orbit","surface","orbit"]);
+assert.equal(maps.journeyFor(2,"auto","orbit").mode,"orbit");assert.equal(maps.journeyFor(2,"ice","surface").mode,"surface");
+assert.equal(maps.journeyFor(4,"auto","surface").mode,"orbit");
+assert.equal(maps.journeyFor(13).stage,maps.journeyFor(1).stage);
+let captures=0,blends=0;const trans=maps.createTransition({createElement:()=>({getContext:()=>({drawImage(){captures++}})})},720,820);const target={save(){},restore(){},drawImage(){blends++}};const source={width:1440,height:1640};
+assert.equal(trans.apply(target,source,"A",0),1);assert.equal(captures,1);assert.equal(trans.apply(target,source,"B",1),0);assert.equal(blends,1);assert.ok(trans.apply(target,source,"B",1.5)>0);assert.equal(trans.apply(target,source,"B",2.2),1);assert.equal(captures,2);
+console.log("PASS: 12-stage AUTO journey across all 8 worlds, 500-sector loops, overrides, background-only timed transitions.");

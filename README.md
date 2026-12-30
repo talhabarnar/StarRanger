@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.33.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=33)
+## [PLAY NOW - V0.34.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=34)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.33.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.33.0.zip)
+[Download V0.34.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.34.0.zip)
 
 An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.33.0)](https://talhabarnar.github.io/StarRanger/?v=33)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.34.0)](https://talhabarnar.github.io/StarRanger/?v=34)** - launch the game directly in your browser.
 
-For offline play, download the V0.33.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.34.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -166,3 +166,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Two orbital platform sets: independently rendered Blender sky, planet, moon and platform layers with camera-follow parallax and seed-driven placement/mirroring.
 - In Studio mode lava and ice alternate orbital/surface route on later visits; MAP ROUTE overrides Auto. Lava surface uses a GPU material-mask flow shader; the glacier gets drifting mist and the existing animated snow. LIVE 3D remains available. The Map Lab previews routes and seeded maps without starting a mission. No changes to combat or rules.
 - Editable Blender sources retained locally; orbital moon surface textures Rock Face 04 by Dimitrios Savva / Poly Haven, CC0 (https://polyhaven.com/a/rock_face_04).
+
+### v0.34.0 - Galactic Journey
+- Twelve-stage AUTO itinerary across all eight worlds; lava and ice have dedicated orbital arrival, surface travel, and orbital departure stages. Manual world and route overrides remain. Four independent orbital layer compositions vary by map seed.
+- Smooth background-only crossfades, route progress indicator, previous/next navigation and a timed preview tour. Existing six other environments retain their existing renderers, not new Blender scenes. Combat and progression are unchanged.
