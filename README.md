@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.35.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=35)
+## [PLAY NOW - V0.36.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=36)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.35.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.35.0.zip)
+[Download V0.36.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.36.0.zip)
 
 An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.35.0)](https://talhabarnar.github.io/StarRanger/?v=35)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.36.0)](https://talhabarnar.github.io/StarRanger/?v=36)** - launch the game directly in your browser.
 
-For offline play, download the V0.35.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.36.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Arrow keys or WASD: move (Classic uses left/right)
 - Space: shoot (hold to fire)
@@ -26,6 +26,9 @@ For offline play, download the V0.35.0 ZIP linked above, extract it and open ind
 - SOUND ON/OFF: toggle sound effects (saved locally)
 - Touch buttons: movement and fire
 - Expedition: four-direction flight and continuous sectors. Classic mode remains selectable.
+
+
+[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=36) - practice all four bosses.
 
 ## Development
 
@@ -174,3 +177,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.35.0 - Endless Transit
 - Expedition default: four-axis movement (WASD/arrows and touch), continuous forward travel, 4,800 distance units per stage (~75 s at neutral cruise), recurring patrols, automatic refit/sector transition without an intermission. Classic mode remains available before launch.
 - Continuous independently rendered Blender corridor tiles for two orbital worlds; repeated longitudinal spines, metal armor, cooling tanks, segmented rings, emissive guidance and parallax. The platform is scenic, not solid collision geometry. Other worlds keep earlier surface/space renderers.
+
+### v0.36.0 - Guardian Siege
+- Expedition has a guardian battle after each distance-based sector. The next sector begins only after defeating the guardian. Cruise continues at reduced speed during battles; each victory awards score, one hull repair and an automatic refit.
+- Four original editable Blender bosses: Forge Warden, Cryo Leviathan, Gravity Sentinel, Prism Colossus. Thematic guardian selection uses the current world. Each has three health-driven phases, visible charging ring, distinct arcade pattern and capped projectiles. Original game sound cues for arrival, phase, pulse and defeat. Classic mode is unchanged.
+- Guardian Hangar offers immediate practice; practice does not update campaign high scores. All four editable .blend models are stored locally in the Blender project folder.

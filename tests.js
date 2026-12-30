@@ -91,3 +91,27 @@ const previousTravel=flight.travel,previousX=flight.p.x,previousY=flight.p.y;fli
 for(let i=0;i<120;i++){flight.sectorDistance=EXPEDITION_DISTANCE-.01;flight.tick(.04);assert.equal(flight.mode,"play");assert.ok(flight.enemies.length<=64);assert.ok(flight.sectorDistance<5)}
 const long=new Game(()=>.41,true);long.start();long.p.inv=1e6;for(let j=0;j<4500;j++){long.tick(.04,{fire:true});assert.ok(long.enemies.length<=64);assert.ok(Number.isFinite(long.p.x)&&Number.isFinite(long.p.y)&&Number.isFinite(long.travel));long.p.inv=1e6;}assert.ok(long.wave>=3);assert.equal(long.mode,"play");
 console.log("PASS: four-axis movement, cruise/brake, pause, patrol replenishment, automatic sector transition and refits, 120 continuous sectors and 180 seconds of gameplay.");
+
+const bossAPI=require("./bosses.js");
+assert.equal(bossAPI.types.length,4);
+const observed=new Set();
+for(const t of bossAPI.types){
+ const b=bossAPI.make(1,t,1);assert.ok(b.maxHp>30);assert.equal(bossAPI.damage(b,{x:b.x,y:b.y,damage:1}),false);
+ const projectiles=[];for(let j=0;j<100;j++)bossAPI.step(b,.04,projectiles);
+ assert.ok(projectiles.length>0);assert.ok(projectiles.length<=52);
+ const signature=projectiles.slice(0,18).map(v=>[Math.round(v.x),Math.round(v.vx),Math.round(v.vy)]).flat().join(",");
+ observed.add(signature);assert.equal(bossAPI.damage(b,{x:b.x,y:b.y,damage:Math.ceil(b.maxHp*.4)}),true);
+ bossAPI.step(b,.04,projectiles);assert.equal(b.phase,2);assert.equal(bossAPI.damage(b,{x:b.x,y:b.y,damage:Math.ceil(b.maxHp*.3)}),true);
+ bossAPI.step(b,.04,projectiles);assert.equal(b.phase,3);for(let j=0;j<500;j++){bossAPI.step(b,.04,projectiles);assert.ok(projectiles.length<=52)}
+ assert.ok(fs.existsSync("bosses/"+t.id+".webp"));
+}assert.equal(observed.size,4);
+assert.equal(bossAPI.typeFor(1,"ice").id,"cryo");assert.equal(bossAPI.typeFor(1,"blackhole").id,"gravity");assert.equal(bossAPI.typeFor(1,"crystal").id,"prism");
+console.log("PASS: four unique guardian models, distinct pulse patterns, three HP-driven phases, charging and projectile cap.");
+const siege=new Game(()=>.41,true,true);siege.start();siege.sectorDistance=EXPEDITION_DISTANCE-.1;siege.p.inv=1000;siege.tick(.04);assert.equal(siege.wave,1);assert.ok(siege.boss);assert.equal(siege.boss.type.id,"forge");assert.equal(siege.enemies.length,0);
+for(let j=0;j<60;j++){siege.p.inv=1000;siege.tick(.04)}assert.equal(siege.wave,1);assert.equal(siege.boss.entry,0);
+const oldBoss=siege.boss;oldBoss.hp=1;siege.shots.push({x:oldBoss.x,y:oldBoss.y+15,vx:0,damage:2});siege.tick(.01);assert.equal(oldBoss.dead,true);assert.equal(siege.bossWins,1);assert.equal(siege.wave,1);
+for(let j=0;j<60;j++)siege.tick(.04);assert.equal(siege.wave,2);assert.equal(siege.boss,null);assert.equal(siege.mode,"play");
+const practice=new Game(()=>.4,true,true);practice.practiceBoss="prism";practice.start();assert.equal(practice.boss.type.id,"prism");practice.boss.entry=0;practice.boss.hp=1;practice.shots.push({x:practice.boss.x,y:practice.boss.y+15,vx:0,damage:2}); // position after step is set by the movement rule
+practice.boss.hp=0;practice.defeatBoss();for(let j=0;j<60;j++)practice.tick(.04);assert.equal(practice.mode,"won");assert.equal(practice.wave,1);practice.start();assert.equal(practice.boss.type.id,"prism");
+for(const cue of ["boss:arrival","boss:phase","boss:pulse","boss:defeat"]){snd.ctx.currentTime+=1;const before=starts;assert.ok(snd.play(cue),cue);assert.ok(starts>before,cue)}
+console.log("PASS: actual distance-triggered guardian combat, stage gate, defeat/refit, practice replay and four additional original game sound cues.");

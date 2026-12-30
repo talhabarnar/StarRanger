@@ -29,3 +29,5 @@ canvas{width:auto;max-width:100%;height:auto;max-height:75vh;aspect-ratio:720/82
 
 /* Four-axis flight controls, touch compatible. */
 .controls{grid-template-columns:repeat(4,1fr) 1.35fr .65fr}.controls button{min-width:0;letter-spacing:.035em}#flight-mode:disabled{opacity:.55;cursor:default}@media(max-width:480px){.controls{grid-template-columns:repeat(4,1fr) 1.3fr .7fr;gap:4px}.controls button{font-size:12px;min-height:43px}}
+
+#boss-progress{border-color:#a3646b;background:#211726;color:#ffcbaf;letter-spacing:.02em}#boss-progress.hidden{display:none}

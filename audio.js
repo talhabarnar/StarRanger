@@ -46,6 +46,12 @@ class GalaxySound{
       else{this.burst(.46,.30,2700,100);this.tone(87,31,.48,.27);this.tone(640,115,.20,.10,"sawtooth",.013,pan);this.burst(.22,.12,6000,450,"bandpass",.11,-pan);this.tone(210,41,.33,.07,"triangle",.06)}break;
     case "damage":this.burst(.43,.32,3200,100);this.tone(120,31,.42,.26,"triangle");this.tone(520,80,.22,.11,"square",.025);break;
     case "shield":this.tone(1360,310,.20,.17,"sine");this.tone(730,1190,.22,.095,"triangle",.035,.28);this.burst(.18,.095,2200,900,"bandpass",0,-.26,2.2);break;
+    case "boss":
+      if(variant==="arrival"){this.burst(.72,.13,420,70,"lowpass");this.tone(72,38,.55,.17,"triangle");this.tone(160,92,.35,.08,"sine",.10)}
+      else if(variant==="phase"){this.burst(.30,.11,1500,300,"bandpass");this.tone(310,112,.29,.095,"triangle")}
+      else if(variant==="pulse"){this.tone(480,190,.18,.085,"triangle");this.burst(.12,.045,1500,380,"bandpass")}
+      else if(variant==="defeat"){this.burst(.65,.25,3600,80,"lowpass");this.tone(96,35,.50,.18,"triangle")}
+      else return false;break;
     case "launch":this.burst(.44,.10,360,160,"lowpass");this.tone(88,470,.38,.14,"triangle",0,0,.07);this.tone(210,1240,.32,.075,"sine",.08);break;
     case "clear":this.tone(320,710,.19,.13,"sine");this.tone(630,1240,.29,.14,"triangle",.105);this.tone(1120,750,.34,.065,"sine",.22);break;
     case "win":this.tone(185,420,.35,.16,"triangle");this.tone(390,890,.34,.12,"sine",.12);this.tone(720,1440,.44,.13,"triangle",.24);this.burst(.28,.06,2000,650,"bandpass",.25);break;
