@@ -39,10 +39,20 @@ function flowRenderer(doc,source,mask){
  return {render(t){if(lost||gl.isContextLost())return null;if(Math.abs(t-last)>=.048){last=t;gl.uniform1f(time,t);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush()}return cv}};
  }catch(e){console.warn("Flow shader unavailable",String(e));return null}
 }
+const hiUrls=Object.freeze({lava:{corridor:"maps6k/lava_corridor.webp",platform:"maps6k/lava_platform.webp"},ice:{corridor:"maps6k/ice_corridor.webp",platform:"maps6k/ice_platform.webp"}});
 function create(doc){
  if(!doc||typeof root.Image!=="function")return null;const assets={};
- for(const theme of THEMES){assets[theme]={};for(const [k,url] of Object.entries(urls[theme])){const image=new root.Image(),a={im:image,ready:false,failed:false};image.onload=()=>{a.ready=true};image.onerror=()=>{a.failed=true};image.src=url+"?v=37";assets[theme][k]=a}}
+ for(const theme of THEMES){assets[theme]={};for(const [k,url] of Object.entries(urls[theme])){const image=new root.Image(),a={im:image,ready:false,failed:false};image.onload=()=>{a.ready=true};image.onerror=()=>{a.failed=true};image.src=url+"?v=38";assets[theme][k]=a}}
  let flow=null,flowTried=false,glowMask=null;
+ const hiAssets=new Map();
+ function getHi(theme,key,wanted){
+  if(wanted!=="6k")return null;const id=theme+":"+key;
+  if(hiAssets.has(id)){const o=hiAssets.get(id);return o.ready?o.im:null}
+  if(hiAssets.size>=2){const first=hiAssets.keys().next().value;hiAssets.delete(first)}
+  const im=new root.Image(),o={im,ready:false,failed:false};hiAssets.set(id,o);
+  im.onload=()=>{o.ready=true};im.onerror=()=>{o.failed=true};im.src=hiUrls[theme][key]+"?v=38";return null;
+ }
+
  const ready=(theme,keys)=>keys.every(k=>assets[theme][k]&&assets[theme][k].ready);
  const im=(theme,key)=>assets[theme][key].im;
  function drawLayer(ctx,image,w,h,dx=0,dy=0,zoom=1,mirror=false){ctx.save();ctx.translate(w/2+dx,h/2+dy);ctx.scale(mirror?-1:1,1);ctx.drawImage(image,-w*zoom/2,-h*zoom/2,w*zoom,h*zoom);ctx.restore()}
@@ -51,10 +61,10 @@ function create(doc){
  // This avoids resampling a 7.9 MP transparent texture every animation frame.
  const corridorCache=new Map();
  function corridorStrips(theme,ctx,w,h,tile){
-  let density=1;try{density=Math.max(1,Math.min(3,Math.abs(ctx.getTransform().a)||1))}catch{}
-  const fullW=Math.round(w*density),fullH=Math.round(h*density),key=theme+":"+fullW+":"+fullH;
-  if(corridorCache.has(key))return corridorCache.get(key);
+  let density=1;try{density=Math.max(1,Math.min(4,Math.abs(ctx.getTransform().a)||1))}catch{}
   const iw=tile.naturalWidth||tile.width,ih=tile.naturalHeight||tile.height;
+  const fullW=Math.round(w*density),fullH=Math.round(h*density),key=theme+":"+fullW+":"+fullH+":"+iw+":"+ih;
+  if(corridorCache.has(key))return corridorCache.get(key);
   if(!iw||!ih)return null;
   const frac=.30,sourceW=Math.ceil(iw*frac),targetW=Math.ceil(fullW*sourceW/iw),fraction=sourceW/iw;
   const sides=[false,true].map(right=>{const c=doc.createElement("canvas");c.width=targetW;c.height=fullH;const g=c.getContext("2d");g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(tile,right?iw-sourceW:0,0,sourceW,ih,0,0,targetW,fullH);return c});
@@ -63,8 +73,8 @@ function create(doc){
   return item;
  }
  // Authored corridor repeats vertically; alternate vertical reflection joins like edges.
- function drawCorridor(ctx,w,h,l,pan,flight){
-  const tile=ready(l.theme,["corridor"])?im(l.theme,"corridor"):im(l.theme,"platform"),
+ function drawCorridor(ctx,w,h,l,pan,flight,detail){
+  const native=getHi(l.theme,"corridor",detail),tile=native|| (ready(l.theme,["corridor"])?im(l.theme,"corridor"):im(l.theme,"platform")),
         dist=flight.distance||0,zoom=1.055,th=h*zoom,tw=w*zoom,
         row=Math.floor(dist/th),offset=((dist%th)+th)%th,
         shift=pan*w*.016,edgeY=(flight.vertical||0)*10,strips=ready(l.theme,["corridor"])?corridorStrips(l.theme,ctx,tw,th,tile):null;
@@ -82,8 +92,9 @@ function create(doc){
    const pulse=.33+.52*Math.pow(.5+.5*Math.sin(dist*.035-i*.8),3);
    ctx.fillStyle=color+pulse+")";ctx.fillRect(px-1.5,py,3,10);
   }
+  return native?"6K":ready(l.theme,["corridor"])?"3K":"COMPATIBILITY";
  }
- function drawOrbit(ctx,w,h,l,t,pan,flight){
+ function drawOrbit(ctx,w,h,l,t,pan,flight,detail){
   if(!ready(l.theme,["sky","planet","moon","platform"]))return false;
   const a=l.theme,mir=l.mirror,move=Math.sin(t*.17);
   const compositions=[[-.065,.015,.94,-.025], [.065,-.038,1.08,.025],[-.025,-.10,1.13,-.045],[.045,.052,.88,.045]];
@@ -91,10 +102,10 @@ function create(doc){
   drawLayer(ctx,im(a,"sky"),w,h,pan*w*.013+move*w*.005,Math.cos(t*.11)*h*.006,1.08,mir);
   drawLayer(ctx,im(a,"planet"),w,h,(l.planetOffset+shiftX)*w+pan*w*.036+move*w*.011,(shiftY+Math.sin(t*.12)*.013)*h,planetZoom,mir);
   drawLayer(ctx,im(a,"moon"),w,h,(l.moonOffset-shiftX*.45)*w+pan*w*.058+Math.sin(t*.21)*w*.016,(shiftY*.4+Math.cos(t*.13)*.018)*h,1.015,mir);
-  if(flight)drawCorridor(ctx,w,h,l,pan,flight);else{ctx.save();ctx.imageSmoothingQuality="high";drawLayer(ctx,im(a,"platform"),w,h,pan*w*.006,(l.platformShift+stationShift)*h+Math.sin(t*.15)*h*.011,1.085,mir);ctx.restore();}
+  let tier;if(flight)tier=drawCorridor(ctx,w,h,l,pan,flight,detail);else{const native=getHi(a,"platform",detail);ctx.save();ctx.imageSmoothingQuality="high";drawLayer(ctx,native||im(a,"platform"),w,h,pan*w*.006,(l.platformShift+stationShift)*h+Math.sin(t*.15)*h*.011,1.085,mir);ctx.restore();tier=native?"6K":"3K";}
   // Subtle tinted in-world ambient grade, not a foreground obstruction.
   ctx.fillStyle=a==="lava"?"rgba(4,2,8,.06)":"rgba(3,10,19,.045)";ctx.fillRect(0,0,w,h);
-  return true;
+  return {tier};
  }
  function drawSurface(ctx,w,h,l,t,pan,flight){
   if(!ready(l.theme,["surface"]))return false;
@@ -106,7 +117,7 @@ function create(doc){
   if(l.theme==="ice"&&ready("ice",["mist"])){const mist=im("ice","mist");ctx.save();ctx.globalAlpha=.20;const shift=((t*14)% (w*2))-w;ctx.drawImage(mist,shift,h*.48,w*1.30,h*.36);ctx.drawImage(mist,shift+w*1.75,h*.67,w*1.40,h*.28);ctx.restore()}
   ctx.fillStyle=l.theme==="lava"?"rgba(6,3,9,.075)":"rgba(5,16,23,.09)";ctx.fillRect(0,0,w,h);return {animated:glActive||l.theme==="ice"};
  }
- return {draw(ctx,w,h,theme,wave,seed,route,automatic,time,pan=0,flight=null){const l=layoutFor(theme,wave,seed,route,automatic);if(!l)return null;let value=l.mode==="orbit"?drawOrbit(ctx,w,h,l,time,pan,flight):drawSurface(ctx,w,h,l,time,pan,flight);if(!value)return null;return {...l,backend:l.mode==="orbit"?(flight?(ready(l.theme,["corridor"])?"SCROLLING BLENDER CORRIDOR / HD":"SCROLLING ORBIT COMPATIBILITY"):"LAYERED BLENDER ORBIT / HD"):theme==="lava"?(value.animated?"LAVA FLOW / GPU":"LAVA FLOW COMPATIBILITY"):"GLACIER / DRIFTING MIST"}},isLoaded(theme,mode){return ready(theme,mode==="orbit"?["sky","planet","moon","platform"]:["surface"])}}
+ return {draw(ctx,w,h,theme,wave,seed,route,automatic,time,pan=0,flight=null,detail="3k"){const l=layoutFor(theme,wave,seed,route,automatic);if(!l)return null;let value=l.mode==="orbit"?drawOrbit(ctx,w,h,l,time,pan,flight,detail):drawSurface(ctx,w,h,l,time,pan,flight);if(!value)return null;return {...l,backend:l.mode==="orbit"?(flight?("SCROLLING BLENDER CORRIDOR / "+value.tier):("LAYERED BLENDER ORBIT / "+value.tier)):theme==="lava"?(value.animated?"LAVA FLOW / GPU":"LAVA FLOW COMPATIBILITY"):"GLACIER / DRIFTING MIST"}},isLoaded(theme,mode){return ready(theme,mode==="orbit"?["sky","planet","moon","platform"]:["surface"])}}
 }
 // Hold only a small copy of the clean background, never the gameplay frame.
 function createTransition(doc,w,h){
@@ -120,5 +131,5 @@ function createTransition(doc,w,h){
   return 1;
  }};
 }
-const api={THEMES,ROUTES,ITINERARY,journeyFor,urls,layoutFor,create,createTransition};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.StarRangerMaps=api;
+const api={THEMES,ROUTES,ITINERARY,journeyFor,urls,hiUrls,layoutFor,create,createTransition};if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.StarRangerMaps=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

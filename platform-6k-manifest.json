@@ -1,0 +1,54 @@
+{
+  "lava_corridor.webp": {
+    "native": [
+      5280,
+      6000
+    ],
+    "downsample": [
+      2640,
+      3000
+    ],
+    "bytes": 4026550,
+    "sha256": "1d191324721ad0172901d8b4d864150e73f74b4d3612083548b3995e82c7eaaf",
+    "cycles_samples": 144
+  },
+  "lava_platform.webp": {
+    "native": [
+      5280,
+      6012
+    ],
+    "downsample": [
+      2640,
+      3006
+    ],
+    "bytes": 3105882,
+    "sha256": "73ddbf43d7a23594768a69c0441f640cb3b913bee24cedfa275fc5d66f9834d0",
+    "cycles_samples": 144
+  },
+  "ice_corridor.webp": {
+    "native": [
+      5280,
+      6000
+    ],
+    "downsample": [
+      2640,
+      3000
+    ],
+    "bytes": 4048076,
+    "sha256": "6cd933922621c3e58da3a1babd0c21d46356527169e11884c62c6350658971cd",
+    "cycles_samples": 144
+  },
+  "ice_platform.webp": {
+    "native": [
+      5280,
+      6012
+    ],
+    "downsample": [
+      2640,
+      3006
+    ],
+    "bytes": 3136668,
+    "sha256": "917d0b92e13fa4feba220e3b566a585ed2d588d24e0a4b54f4d9741e1b0c0b6a",
+    "cycles_samples": 144
+  }
+}

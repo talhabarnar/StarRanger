@@ -60,7 +60,7 @@ vm.createContext(atlasEnv);vm.runInContext(fs.readFileSync("audio.js","utf8"),at
 assert.equal(meshCalls,0);assert.equal(previewCalls,0);const at=atlasEnv.__atlasTest;ae("primary").onclick();at.g.lives=99;at.g.p.inv=999;
 for(let i=1;i<=240;i++)atlasFrames.shift()(i*30);assert.equal(meshCalls,0);assert.equal(previewCalls,0);assert.ok(atlasDraws.length>500);assert.equal(ae("game").width,1080);assert.equal(ae("game").height,1230);
 const uniqueCells=new Set();for(let kind=0;kind<3;kind++)for(let skin=0;skin<=1;skin++)for(let wear=0;wear<3;wear++)for(let b=-24;b<=24;b+=6){uniqueCells.add(at.atlasCell(kind,false,b,skin,wear).join(","));at.drawSprite(kind,false,b,skin,wear,0,0,70)}for(let b=-24;b<=24;b+=6){uniqueCells.add(at.atlasCell(0,true,b,0,0).join(","));at.drawSprite(0,true,b,0,0,0,0,86)}assert.equal(uniqueCells.size,171);assert.equal(meshCalls,0);
-ae("quality").onclick();assert.equal(ae("game").width,2160);assert.equal(ae("game").height,2460);ae("quality").onclick();assert.equal(ae("game").width,720);ae("quality").onclick();assert.equal(ae("game").width,1440);
+ae("quality").onclick();assert.equal(ae("game").width,2160);assert.equal(ae("game").height,2460);ae("quality").onclick();assert.equal(ae("game").width,2880);assert.equal(ae("game").height,3280);ae("quality").onclick();assert.equal(ae("game").width,720);ae("quality").onclick();assert.equal(ae("game").width,1440);
 at.g.levels.speed=2;at.refreshPlayerProfile();assert.equal(meshCalls,5);for(let b=-24;b<=24;b+=6)at.drawSprite(0,true,b,0,0,0,0,86);assert.equal(meshCalls,5);
 for(const [f,w,h] of [["fleet-atlas.png",3072,3840],["fleet-dossier.png",2048,512]]){const p=fs.readFileSync(f);assert.equal(p.readUInt32BE(16),w);assert.equal(p.readUInt32BE(20),h)}
 console.log("PASS: 171 distinct atlas cells, 240 active slow frames with zero stock mesh renders, adaptive resolution, all quality modes and five prepared upgrade poses.");
@@ -123,3 +123,33 @@ for(const [name,record] of Object.entries(hdManifest)){
  assert.deepEqual([w,h],record.after);assert.equal(w,2640);assert.ok(h>=3000);assert.ok(w*h/(record.before[0]*record.before[1])>5.7);
  assert.equal(crypto.createHash("sha256").update(data).digest("hex"),record.sha256);
 }assert.equal(Object.keys(hdManifest).length,4);console.log("PASS: 4 actual 2640px Blender HD platform textures, verified WebP dimensions and checksums.");
+
+const sixManifest=require("./platform-6k-manifest.json");
+assert.equal(Object.keys(sixManifest).length,4);
+for(const [name,record] of Object.entries(sixManifest)){
+ const data=fs.readFileSync("maps6k/"+name);assert.equal(data.subarray(8,12).toString(),"WEBP");
+ assert.equal(data.subarray(12,16).toString(),"VP8X");const w=data.readUIntLE(24,3)+1,h=data.readUIntLE(27,3)+1;
+ assert.deepEqual([w,h],record.native);assert.equal(w,5280);assert.ok(h>=6000);assert.equal(w*h,record.downsample[0]*record.downsample[1]*4);
+ assert.equal(crypto.createHash("sha256").update(data).digest("hex"),record.sha256);
+}
+const originalImage=global.Image, requests=[];global.Image=class{
+ set src(value){this._source=value;requests.push(value);this.naturalWidth=value.includes("maps6k/")?5280:2640;this.naturalHeight=value.includes("maps6k/")?6000:3000;this.onload?.()}
+ get src(){return this._source}
+};
+try{
+ const cctx={save(){},restore(){},translate(){},scale(){},drawImage(){},fillRect(){},getTransform(){return {a:4}}};
+ const cdoc={createElement(){return {getContext(){return cctx}}}};
+ const renderer=maps.create(cdoc);const travel={distance:120,vertical:0};
+ assert.equal(requests.filter(x=>x.includes("maps6k/")).length,0);
+ assert.match(renderer.draw(cctx,720,820,"lava",1,42,"orbit",false,0,0,travel,"3k").backend,/3K/);
+ assert.equal(requests.filter(x=>x.includes("maps6k/")).length,0);
+ renderer.draw(cctx,720,820,"lava",1,42,"orbit",false,0,0,travel,"6k");
+ assert.match(renderer.draw(cctx,720,820,"lava",1,42,"orbit",false,1,0,travel,"6k").backend,/6K/);
+ assert.equal(requests.filter(x=>x.includes("maps6k/")).length,1);
+ assert.match(renderer.draw(cctx,720,820,"lava",1,42,"orbit",false,1,0,travel,"3k").backend,/3K/);
+ assert.equal(requests.filter(x=>x.includes("maps6k/")).length,1);
+ renderer.draw(cctx,720,820,"ice",1,42,"orbit",false,0,0,null,"6k");
+ assert.match(renderer.draw(cctx,720,820,"ice",1,42,"orbit",false,0,0,null,"6k").backend,/6K/);
+ assert.equal(requests.filter(x=>x.includes("maps6k/")).length,2);
+}finally{global.Image=originalImage}
+console.log("PASS: four native 6K dimensions and lazy loading, exact 2x downsample dimensions and content hashes, 3K/6K switch and independent orbital tiers.");

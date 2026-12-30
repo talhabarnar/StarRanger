@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.37.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=37)
+## [PLAY NOW - V0.38.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=38)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.37.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.37.0.zip)
+[Download V0.38.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.38.0.zip)
 
 An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.37.0)](https://talhabarnar.github.io/StarRanger/?v=37)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.38.0)](https://talhabarnar.github.io/StarRanger/?v=38)** - launch the game directly in your browser.
 
-For offline play, download the V0.37.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.38.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Arrow keys or WASD: move (Classic uses left/right)
 - Space: shoot (hold to fire)
@@ -28,9 +28,14 @@ For offline play, download the V0.37.0 ZIP linked above, extract it and open ind
 - Expedition: four-direction flight and continuous sectors. Classic mode remains selectable.
 
 
-[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=37) - practice all four bosses.
+[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=38) - practice all four bosses.
 
-[Platform detail comparison](https://talhabarnar.github.io/StarRanger/detail-lab.html?v=37) - inspect native Blender render detail.
+[Platform detail comparison](https://talhabarnar.github.io/StarRanger/detail-lab.html?v=38) - compare 3K downsample and native 6K render detail.
+
+
+[Play with 6K textures + Ultra quality](https://talhabarnar.github.io/StarRanger/?v=38&textures=6k&quality=ultra) — optional high-detail mode; default AUTO remains adaptive.
+
+**Version archives (offline ZIP):** [V0.33.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.33.0.zip) · [V0.34.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.34.0.zip) · [V0.35.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.35.0.zip) · [V0.36.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.36.0.zip) · [V0.37.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.37.0.zip) · [V0.38.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.38.0.zip)
 
 ## Development
 
@@ -189,3 +194,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Re-rendered both original scrolling corridors from Blender at 2640x3000 and both orbital platform layers at 2640x3006, 160 Cycles samples with tighter adaptive thresholds. Existing geometry, alpha, art style and other layers preserved.
 - High mode now renders gameplay at 2160x2460 backing resolution. AUTO keeps 1.5x–2x; FAST remains 1x. Prefiltered side-strip cache avoids expensive per-frame high-resolution scaling. Higher-resolution transition snapshots and 2x map lab preview. Boss campaign unchanged.
 - HD comparison page shows same-crop V36/V37 at adjustable magnification.
+
+### v0.38.0 - 6K Orbit Studio
+- Four native portrait 6K platform masters, 5280×6000 corridors and 5280×6012 orbital platforms. The 3K textures are Lanczos downsampled from the same native renders. 6K assets load lazily only when selected; AUTO uses 3K in Auto/Fast and 6K in High/Ultra. Choose TEXTURES to override independently.
+- ULTRA renders the game at 2880×3280 backing resolution; High 2160×2460, Auto 1080×1230–1440×1640, Fast 720×820. Existing gameplay, eight worlds, four guardian bosses and effects unchanged.
+- Interactive same-crop 3K versus native 6K texture comparison, adjustable magnification.
