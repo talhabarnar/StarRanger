@@ -2,13 +2,13 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.32.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=32)
+## [PLAY NOW - V0.33.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=33)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.32.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.32.0.zip)
+[Download V0.33.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.33.0.zip)
 
-An original fixed-screen space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No externally downloaded art, ROMs, runtime dependencies or copied game code. Original procedural Web Audio effects are generated at play time.
+An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
 ## Story
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.32.0)](https://talhabarnar.github.io/StarRanger/?v=32)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.33.0)](https://talhabarnar.github.io/StarRanger/?v=33)** - launch the game directly in your browser.
 
-For offline play, download the V0.32.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.33.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Left / Right or A / D: move
 - Space: shoot (hold to fire)
@@ -37,16 +37,16 @@ Version 0.2.0 (Neon Frontier): shaded original spacecraft silhouettes, animated 
 
 Original project; no affiliation with any existing arcade game or company.
 
-### Version 0.3.0 — Deep Orbit
+### Version 0.3.0 - Deep Orbit
 - 1440 x 1640 canvas backing buffer with unchanged 720 x 820 logical game coordinates.
 - Five deterministic procedural nebula and shaded planet textures with atmospheric limb light, terrain and rings.
 - Four original cached high-resolution spacecraft sprites with subdivided armor panels, illuminated cockpits and engine effects. Enemy and player hitboxes are unchanged.
 - Improved plasma bolts, dive afterimages, shield and explosion flash, sector progress indicator.
 
-### Version 0.4.0 — Alloy Fleet
+### Version 0.4.0 - Alloy Fleet
 Four actual layered triangle-mesh spacecraft with depth-tested software rendering, beveled metal, panel seams, emissive accents and 320x320 cached transparent sprites. Laser and explosion effects now have additional blue, violet and warm-gold color layers, plus two extra subtle synthesized sound layers. Gameplay and hitboxes unchanged.
 
-### Version 0.5.0 — Endless Frontier
+### Version 0.5.0 - Endless Frontier
 - Five core story sectors segue into an unlimited survival run; every level has a new map seed, procedurally varied palette, planet placement and nebula, and one of six enemy formations.
 - Choose 1 of 3 randomized upgrade cards between levels (keyboard 1/2/3 or touch): damage, rapid fire, movement, extra beams, rechargeable sector shields, extra hull reserves, score bonus, supply cache. Damage and bounty/supply levels remain uncapped; movement, fire, spread, shield and hull have balance caps. All upgrade levels reset at a new run; best score and best wave persist locally.
 - Endless difficulty progression: enemy armor increases, enemy speed/shot rate and dive duration are bounded to maintain valid movement beyond level 100. No victory cutoff; the player chooses when to end the run.
@@ -54,7 +54,7 @@ Four actual layered triangle-mesh spacecraft with depth-tested software renderin
 ### Version 0.5.1
 Renamed the game to StarRanger. All gameplay, progression and saved local score keys remain compatible.
 
-### Version 0.6.0 — Vector Storm
+### Version 0.6.0 - Vector Storm
 Real mesh banking poses cached at -24, -12, 0, 12, 24 degrees. Player steering and enemy diving drive the bank independently of collision geometry; layered exhaust, muzzle flashes and enemy impact glints add clearer motion and feedback. Simulation, 500th-wave stress and five-pose renderer tests pass.
 
 ### Version 0.7.0 - Nebula Forge
@@ -161,3 +161,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.32.0 - Event Horizon Studio
 - New editable Blender black-hole scene with a packed procedural accretion-disk texture, sculpted emissive stream geometry, artistic gravitational lens arcs, nebula and stars. The scene is an original VFX illustration rather than a numerical relativistic simulation.
 - Re-rendered lava and ice with higher-resolution sculpted terrain, fractured materials, layered cloud volumes, layered volcanic plume, glacial mist, optical bloom and improved camera composition. Three 1440×1640 Cycles studio plates; the live GPU renderer remains selectable. Gameplay unchanged.
+
+### v0.33.0 - Dynamic Map Lab
+- Two orbital platform sets: independently rendered Blender sky, planet, moon and platform layers with camera-follow parallax and seed-driven placement/mirroring.
+- In Studio mode lava and ice alternate orbital/surface route on later visits; MAP ROUTE overrides Auto. Lava surface uses a GPU material-mask flow shader; the glacier gets drifting mist and the existing animated snow. LIVE 3D remains available. The Map Lab previews routes and seeded maps without starting a mission. No changes to combat or rules.
+- Editable Blender sources retained locally; orbital moon surface textures Rock Face 04 by Dimitrios Savva / Poly Haven, CC0 (https://polyhaven.com/a/rock_face_04).
