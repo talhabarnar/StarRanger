@@ -60,7 +60,7 @@ vm.createContext(atlasEnv);vm.runInContext(fs.readFileSync("audio.js","utf8"),at
 assert.equal(meshCalls,0);assert.equal(previewCalls,0);const at=atlasEnv.__atlasTest;ae("primary").onclick();at.g.lives=99;at.g.p.inv=999;
 for(let i=1;i<=240;i++)atlasFrames.shift()(i*30);assert.equal(meshCalls,0);assert.equal(previewCalls,0);assert.ok(atlasDraws.length>500);assert.equal(ae("game").width,1080);assert.equal(ae("game").height,1230);
 const uniqueCells=new Set();for(let kind=0;kind<3;kind++)for(let skin=0;skin<=1;skin++)for(let wear=0;wear<3;wear++)for(let b=-24;b<=24;b+=6){uniqueCells.add(at.atlasCell(kind,false,b,skin,wear).join(","));at.drawSprite(kind,false,b,skin,wear,0,0,70)}for(let b=-24;b<=24;b+=6){uniqueCells.add(at.atlasCell(0,true,b,0,0).join(","));at.drawSprite(0,true,b,0,0,0,0,86)}assert.equal(uniqueCells.size,171);assert.equal(meshCalls,0);
-ae("quality").onclick();assert.equal(ae("game").width,1440);ae("quality").onclick();assert.equal(ae("game").width,720);ae("quality").onclick();assert.equal(ae("game").width,1440);
+ae("quality").onclick();assert.equal(ae("game").width,2160);assert.equal(ae("game").height,2460);ae("quality").onclick();assert.equal(ae("game").width,720);ae("quality").onclick();assert.equal(ae("game").width,1440);
 at.g.levels.speed=2;at.refreshPlayerProfile();assert.equal(meshCalls,5);for(let b=-24;b<=24;b+=6)at.drawSprite(0,true,b,0,0,0,0,86);assert.equal(meshCalls,5);
 for(const [f,w,h] of [["fleet-atlas.png",3072,3840],["fleet-dossier.png",2048,512]]){const p=fs.readFileSync(f);assert.equal(p.readUInt32BE(16),w);assert.equal(p.readUInt32BE(20),h)}
 console.log("PASS: 171 distinct atlas cells, 240 active slow frames with zero stock mesh renders, adaptive resolution, all quality modes and five prepared upgrade poses.");
@@ -115,3 +115,11 @@ const practice=new Game(()=>.4,true,true);practice.practiceBoss="prism";practice
 practice.boss.hp=0;practice.defeatBoss();for(let j=0;j<60;j++)practice.tick(.04);assert.equal(practice.mode,"won");assert.equal(practice.wave,1);practice.start();assert.equal(practice.boss.type.id,"prism");
 for(const cue of ["boss:arrival","boss:phase","boss:pulse","boss:defeat"]){snd.ctx.currentTime+=1;const before=starts;assert.ok(snd.play(cue),cue);assert.ok(starts>before,cue)}
 console.log("PASS: actual distance-triggered guardian combat, stage gate, defeat/refit, practice replay and four additional original game sound cues.");
+
+const hdManifest=require("./platform-hd-manifest.json");
+for(const [name,record] of Object.entries(hdManifest)){
+ const data=fs.readFileSync("maps/"+name);assert.equal(data.subarray(8,12).toString(),"WEBP");
+ assert.equal(data.subarray(12,16).toString(),"VP8X");const w=data.readUIntLE(24,3)+1,h=data.readUIntLE(27,3)+1;
+ assert.deepEqual([w,h],record.after);assert.equal(w,2640);assert.ok(h>=3000);assert.ok(w*h/(record.before[0]*record.before[1])>5.7);
+ assert.equal(crypto.createHash("sha256").update(data).digest("hex"),record.sha256);
+}assert.equal(Object.keys(hdManifest).length,4);console.log("PASS: 4 actual 2640px Blender HD platform textures, verified WebP dimensions and checksums.");

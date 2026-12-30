@@ -1,0 +1,54 @@
+{
+  "lava_corridor.webp": {
+    "before": [
+      1100,
+      1250
+    ],
+    "after": [
+      2640,
+      3000
+    ],
+    "bytes": 887606,
+    "sha256": "e98bdd941066057894cc2fd866ee11c6f539c4981663cbd3223c6c809645727a",
+    "cycles_samples": 160
+  },
+  "lava_platform.webp": {
+    "before": [
+      1080,
+      1230
+    ],
+    "after": [
+      2640,
+      3006
+    ],
+    "bytes": 739718,
+    "sha256": "c987acd7f9b3f363d93910e32aa71b23c639545fcb65e3321d3cee8cffc53e13",
+    "cycles_samples": 160
+  },
+  "ice_corridor.webp": {
+    "before": [
+      1100,
+      1250
+    ],
+    "after": [
+      2640,
+      3000
+    ],
+    "bytes": 882234,
+    "sha256": "6709cb61523379c5cade36cb918061e1cb49ef17d1500b716557992ca8897fcb",
+    "cycles_samples": 160
+  },
+  "ice_platform.webp": {
+    "before": [
+      1080,
+      1230
+    ],
+    "after": [
+      2640,
+      3006
+    ],
+    "bytes": 802720,
+    "sha256": "7a22da37e24b44a858a5549f52e717c9dba9df9564b1236655c5e390b7c50206",
+    "cycles_samples": 160
+  }
+}

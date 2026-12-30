@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.36.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=36)
+## [PLAY NOW - V0.37.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=37)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.36.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.36.0.zip)
+[Download V0.37.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.37.0.zip)
 
 An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.36.0)](https://talhabarnar.github.io/StarRanger/?v=36)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.37.0)](https://talhabarnar.github.io/StarRanger/?v=37)** - launch the game directly in your browser.
 
-For offline play, download the V0.36.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.37.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Arrow keys or WASD: move (Classic uses left/right)
 - Space: shoot (hold to fire)
@@ -28,7 +28,9 @@ For offline play, download the V0.36.0 ZIP linked above, extract it and open ind
 - Expedition: four-direction flight and continuous sectors. Classic mode remains selectable.
 
 
-[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=36) - practice all four bosses.
+[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=37) - practice all four bosses.
+
+[Platform detail comparison](https://talhabarnar.github.io/StarRanger/detail-lab.html?v=37) - inspect native Blender render detail.
 
 ## Development
 
@@ -182,3 +184,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Expedition has a guardian battle after each distance-based sector. The next sector begins only after defeating the guardian. Cruise continues at reduced speed during battles; each victory awards score, one hull repair and an automatic refit.
 - Four original editable Blender bosses: Forge Warden, Cryo Leviathan, Gravity Sentinel, Prism Colossus. Thematic guardian selection uses the current world. Each has three health-driven phases, visible charging ring, distinct arcade pattern and capped projectiles. Original game sound cues for arrival, phase, pulse and defeat. Classic mode is unchanged.
 - Guardian Hangar offers immediate practice; practice does not update campaign high scores. All four editable .blend models are stored locally in the Blender project folder.
+
+### v0.37.0 - High Definition Platforms
+- Re-rendered both original scrolling corridors from Blender at 2640x3000 and both orbital platform layers at 2640x3006, 160 Cycles samples with tighter adaptive thresholds. Existing geometry, alpha, art style and other layers preserved.
+- High mode now renders gameplay at 2160x2460 backing resolution. AUTO keeps 1.5x–2x; FAST remains 1x. Prefiltered side-strip cache avoids expensive per-frame high-resolution scaling. Higher-resolution transition snapshots and 2x map lab preview. Boss campaign unchanged.
+- HD comparison page shows same-crop V36/V37 at adjustable magnification.
