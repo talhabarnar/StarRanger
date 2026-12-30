@@ -81,3 +81,13 @@ assert.equal(maps.journeyFor(13).stage,maps.journeyFor(1).stage);
 let captures=0,blends=0;const trans=maps.createTransition({createElement:()=>({getContext:()=>({drawImage(){captures++}})})},720,820);const target={save(){},restore(){},drawImage(){blends++}};const source={width:1440,height:1640};
 assert.equal(trans.apply(target,source,"A",0),1);assert.equal(captures,1);assert.equal(trans.apply(target,source,"B",1),0);assert.equal(blends,1);assert.ok(trans.apply(target,source,"B",1.5)>0);assert.equal(trans.apply(target,source,"B",2.2),1);assert.equal(captures,2);
 console.log("PASS: 12-stage AUTO journey across all 8 worlds, 500-sector loops, overrides, background-only timed transitions.");
+
+const {EXPEDITION_DISTANCE}=require("./game.js");const flight=new Game(()=>.42,true);flight.start();flight.p.inv=9999;
+const y0=flight.p.y,x0=flight.p.x;flight.tick(.04,{up:true,right:true});assert.ok(flight.p.y<y0&&flight.p.x>x0);flight.tick(.04,{down:true,left:true});assert.ok(Math.abs(flight.p.y-y0)<.001&&Math.abs(flight.p.x-x0)<.001);
+const t0=flight.travel;flight.tick(.04);assert.ok(flight.travel>t0);flight.pause();let pauseDist=flight.travel;flight.tick(.04,{up:true});assert.equal(flight.travel,pauseDist);flight.pause();
+for(let i=0;i<180;i++)flight.tick(.04,{up:true});assert.ok(flight.p.y>=85);for(let i=0;i<180;i++)flight.tick(.04,{down:true});assert.ok(flight.p.y<=H-38);
+flight.enemies=[];flight.patrolTimer=0;flight.tick(.04);assert.ok(flight.enemies.length>0);assert.equal(flight.mode,"play");
+const previousTravel=flight.travel,previousX=flight.p.x,previousY=flight.p.y;flight.sectorDistance=EXPEDITION_DISTANCE-.1;flight.tick(.04);assert.equal(flight.wave,2);assert.equal(flight.mode,"play");assert.ok(flight.travel>previousTravel);assert.equal(flight.p.x,previousX);assert.equal(flight.p.y,previousY);assert.ok(flight.lastUpgrade);
+for(let i=0;i<120;i++){flight.sectorDistance=EXPEDITION_DISTANCE-.01;flight.tick(.04);assert.equal(flight.mode,"play");assert.ok(flight.enemies.length<=64);assert.ok(flight.sectorDistance<5)}
+const long=new Game(()=>.41,true);long.start();long.p.inv=1e6;for(let j=0;j<4500;j++){long.tick(.04,{fire:true});assert.ok(long.enemies.length<=64);assert.ok(Number.isFinite(long.p.x)&&Number.isFinite(long.p.y)&&Number.isFinite(long.travel));long.p.inv=1e6;}assert.ok(long.wave>=3);assert.equal(long.mode,"play");
+console.log("PASS: four-axis movement, cruise/brake, pause, patrol replenishment, automatic sector transition and refits, 120 continuous sectors and 180 seconds of gameplay.");

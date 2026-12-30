@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.34.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=34)
+## [PLAY NOW - V0.35.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=35)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.34.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.34.0.zip)
+[Download V0.35.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.35.0.zip)
 
 An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
@@ -16,16 +16,16 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.34.0)](https://talhabarnar.github.io/StarRanger/?v=34)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.35.0)](https://talhabarnar.github.io/StarRanger/?v=35)** - launch the game directly in your browser.
 
-For offline play, download the V0.34.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.35.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
-- Left / Right or A / D: move
+- Arrow keys or WASD: move (Classic uses left/right)
 - Space: shoot (hold to fire)
 - P / Escape: pause
 - SOUND ON/OFF: toggle sound effects (saved locally)
 - Touch buttons: movement and fire
-- Three starting lives, endless procedural sectors, dive kills award double points, local best score.
+- Expedition: four-direction flight and continuous sectors. Classic mode remains selectable.
 
 ## Development
 
@@ -170,3 +170,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 ### v0.34.0 - Galactic Journey
 - Twelve-stage AUTO itinerary across all eight worlds; lava and ice have dedicated orbital arrival, surface travel, and orbital departure stages. Manual world and route overrides remain. Four independent orbital layer compositions vary by map seed.
 - Smooth background-only crossfades, route progress indicator, previous/next navigation and a timed preview tour. Existing six other environments retain their existing renderers, not new Blender scenes. Combat and progression are unchanged.
+
+### v0.35.0 - Endless Transit
+- Expedition default: four-axis movement (WASD/arrows and touch), continuous forward travel, 4,800 distance units per stage (~75 s at neutral cruise), recurring patrols, automatic refit/sector transition without an intermission. Classic mode remains available before launch.
+- Continuous independently rendered Blender corridor tiles for two orbital worlds; repeated longitudinal spines, metal armor, cooling tanks, segmented rings, emissive guidance and parallax. The platform is scenic, not solid collision geometry. Other worlds keep earlier surface/space renderers.

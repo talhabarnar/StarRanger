@@ -26,3 +26,6 @@ canvas{width:auto;max-width:100%;height:auto;max-height:75vh;aspect-ratio:720/82
 #capture{padding:9px 10px;font-size:10px;border-color:#6272a3;color:#e0ddff;background:#212641;white-space:nowrap}.capture{width:min(850px,100%);padding:8px}.capture .layout{display:block}.capture aside,.capture .badge,.capture footer{display:none}.capture header{margin-bottom:8px}.capture .viewport,.capture #game{max-height:82vh}.capture .cabinet{box-shadow:0 0 40px #449bcb30}.capture .controls{padding:5px}.capture .controls button{min-height:34px}.capture .hud{padding:8px 12px}.capture .stats{padding:5px 12px}@media(max-width:420px){#capture{font-size:8px;padding:8px 5px}.capture .viewport,.capture #game{max-height:70vh}}
 
 .world-selector{width:100%;padding:10px 8px;margin:10px 0 5px;font-size:11px;border-radius:5px;color:#bdfff7;border-color:#4c9aad;background:#142d3d;letter-spacing:.06em}
+
+/* Four-axis flight controls, touch compatible. */
+.controls{grid-template-columns:repeat(4,1fr) 1.35fr .65fr}.controls button{min-width:0;letter-spacing:.035em}#flight-mode:disabled{opacity:.55;cursor:default}@media(max-width:480px){.controls{grid-template-columns:repeat(4,1fr) 1.3fr .7fr;gap:4px}.controls button{font-size:12px;min-height:43px}}
