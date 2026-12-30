@@ -40,9 +40,9 @@ function flowRenderer(doc,source,mask){
  }catch(e){console.warn("Flow shader unavailable",String(e));return null}
 }
 const hiUrls=Object.freeze({lava:{corridor:"maps6k/lava_corridor.webp",platform:"maps6k/lava_platform.webp"},ice:{corridor:"maps6k/ice_corridor.webp",platform:"maps6k/ice_platform.webp"}});
-function create(doc){
+function create(doc,onReady=()=>{}){
  if(!doc||typeof root.Image!=="function")return null;const assets={};
- for(const theme of THEMES){assets[theme]={};for(const [k,url] of Object.entries(urls[theme])){const image=new root.Image(),a={im:image,ready:false,failed:false};image.onload=()=>{a.ready=true};image.onerror=()=>{a.failed=true};image.src=url+"?v=38";assets[theme][k]=a}}
+ for(const theme of THEMES){assets[theme]={};for(const [k,url] of Object.entries(urls[theme])){const image=new root.Image(),a={im:image,ready:false,failed:false};image.onload=()=>{a.ready=true;onReady()};image.onerror=()=>{a.failed=true;onReady()};image.src=url+"?v=38";assets[theme][k]=a}}
  let flow=null,flowTried=false,glowMask=null;
  const hiAssets=new Map();
  function getHi(theme,key,wanted){
@@ -50,7 +50,7 @@ function create(doc){
   if(hiAssets.has(id)){const o=hiAssets.get(id);return o.ready?o.im:null}
   if(hiAssets.size>=2){const first=hiAssets.keys().next().value;hiAssets.delete(first)}
   const im=new root.Image(),o={im,ready:false,failed:false};hiAssets.set(id,o);
-  im.onload=()=>{o.ready=true};im.onerror=()=>{o.failed=true};im.src=hiUrls[theme][key]+"?v=38";return null;
+  im.onload=()=>{o.ready=true;onReady()};im.onerror=()=>{o.failed=true;onReady()};im.src=hiUrls[theme][key]+"?v=38";return null;
  }
 
  const ready=(theme,keys)=>keys.every(k=>assets[theme][k]&&assets[theme][k].ready);

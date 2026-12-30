@@ -207,3 +207,8 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 
 ### v0.39.0 - 6K Fleet Studio
 Ten original Blender 6144 x 6144 transparent master renders: seven legacy hulls plus Spectre, Monolith and Eclipse. Runtime sprites are 768px Lanczos downsampling of each master. MIXED, MODERN and CLASSIC fleet options retain the existing gameplay rules. The 6K hangar loads only the selected master; upgrades retain the original dynamic mesh renderer. No external assets.
+
+### V40 local development - Cinematic Hulls
+- Cached 768px procedural material finish: panel seams, inset vents, emissive navigation lamps, directional metal highlights, and two persistent hull-wear states across all ten Blender silhouettes. Original 6K masters are not modified.
+- Fleet Studio compares original art and cinematic finish, pristine/scuffed/breached states with a 2048px preview of the selected native master. The game uses the 768px cached finish and keeps the flight rules unchanged.
+- The game and Dynamic Map Lab stop continuous rendering while paused or hidden and redraw on interaction or asset readiness.
