@@ -1,0 +1,202 @@
+{
+  "0-modern": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "a182a9af1aa566a66b84034bf131d3141ec4f30098b33b0b474b4a9056eb585d",
+    "native_webp_sha256": "072a49c8fd5c1731e13402fede42fe895840f2531862b9d140cb1508ca51f8a7",
+    "runtime_webp_sha256": "8c082f2387e0968bc22917fc2b112f7daaaf61ffac02bfc7fe028fb67799e556",
+    "alpha_bbox": [
+      399,
+      408,
+      5745,
+      5289
+    ],
+    "source_model": "0-modern_refined.blend"
+  },
+  "1-modern": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "2d59475b05377c372dcfa58a2db2f5258d1da547fcb6b860000e7291cd9228a8",
+    "native_webp_sha256": "9cedb7fd3883b2e14d3d6ed0ff6851e84a4c196fd2526193ec5592b4d7c5a893",
+    "runtime_webp_sha256": "741de92602da1597ec3f3144779f6020be8493577fa9a63dfa9fdb0264e8f354",
+    "alpha_bbox": [
+      388,
+      862,
+      5756,
+      5296
+    ],
+    "source_model": "1-modern_refined.blend"
+  },
+  "2-modern": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "b9c26ab43c8d211b7aa9e5466ede85eca14df134c3317f501d5f8391c3994a07",
+    "native_webp_sha256": "393becaab31bbaecac43079259416fa3cad2ad149978b21f0c333537851e8914",
+    "runtime_webp_sha256": "57219fb8cbfbe4e77240bce06a6ed750b1044d1bf4675917d0fbd617a9b162c5",
+    "alpha_bbox": [
+      240,
+      485,
+      5904,
+      5504
+    ],
+    "source_model": "2-modern_refined.blend"
+  },
+  "player": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "f9eb58ab6e34645de924e3e8584e16564fa3a218d35034021dee09aa067489ff",
+    "native_webp_sha256": "09c1722be4699a2c25c1de61c964177ac2205f578903e38a409d47d92fbf8b90",
+    "runtime_webp_sha256": "8d1ed19e4a73261b0687fd261e977b387224165e246728994f60156d2232e745",
+    "alpha_bbox": [
+      383,
+      306,
+      5761,
+      5301
+    ],
+    "source_model": "player.blend"
+  },
+  "0": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "fb84af00957d3a63325fdb67e2d451a669c5c8a0d87d9d9616ee553b6c6afd43",
+    "native_webp_sha256": "3fb584751601aecc616849f3e1fb9ce35b8749bc764918e4b5779cea06625927",
+    "runtime_webp_sha256": "aaa1b217b613ca9a273daa806d2be406dda049c5617ae2db3e464808ff45485f",
+    "alpha_bbox": [
+      1305,
+      691,
+      4839,
+      4993
+    ],
+    "source_model": "0.blend"
+  },
+  "0-alt": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "e8d69dcbda720665883a3863666b869c7509709294fe273f65d42ad111ddc77f",
+    "native_webp_sha256": "2e4d918876615b203e5b96ffe9c346ffb3b166c451482ad88ccefd7727f4fb4d",
+    "runtime_webp_sha256": "9f55f7eaf7fcacbfe53bbf1525a4e7e7b2d6fb7d626a92ef7ce963085a48af9d",
+    "alpha_bbox": [
+      459,
+      1074,
+      5684,
+      4924
+    ],
+    "source_model": "0-alt.blend"
+  },
+  "1": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "8c5355b4ece6c191af563f5517e5b0b1660b4a69bb39b2b54671840fc6905697",
+    "native_webp_sha256": "c53b08e77a2eecc7f491e77a4740f60a1ebefed6b39fc54aaf8d08f0210555e0",
+    "runtime_webp_sha256": "6c73247251093efad32f666b723b30d97b67cf4fe53a361fc5d5301c91b7d616",
+    "alpha_bbox": [
+      690,
+      920,
+      5454,
+      5147
+    ],
+    "source_model": "1.blend"
+  },
+  "1-alt": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "63ec87afd4ae417500d24a14a5919aa8f181a6f1469302832773440bed5cabd5",
+    "native_webp_sha256": "703d39443493cdaa0c857a7a32ab0dd39a5b9ff51f47f831e7e96bd3487b3171",
+    "runtime_webp_sha256": "7eb249c221419beba873b8e03b80ec6d64dbdc3f8341c1c61c9f2f22523ef8c3",
+    "alpha_bbox": [
+      537,
+      997,
+      5607,
+      5147
+    ],
+    "source_model": "1-alt.blend"
+  },
+  "2": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "27e6a0e28f2806d7f6dc98d038144bb99e83e68e0a694bbe6825d04353d579e6",
+    "native_webp_sha256": "72c1fda5c167978a6a8150b9395989b063fb524828ca829cf1823b2e08b52aea",
+    "runtime_webp_sha256": "7ec420e353ff492d86a377734dc725ace6f8948a1e29d9e95d99977a6371bc4b",
+    "alpha_bbox": [
+      383,
+      460,
+      5761,
+      5285
+    ],
+    "source_model": "2.blend"
+  },
+  "2-alt": {
+    "native": [
+      6144,
+      6144
+    ],
+    "runtime": [
+      768,
+      768
+    ],
+    "master_png_sha256": "2119f774e0ffb4f5bb6d75ca6ec414f8027b511da2d5136e6526bced4c52cdcb",
+    "native_webp_sha256": "2f29b02b24fde8aa4ef501d5452cbb32fa29dbb5b4d32a84b62de5d4d3e1a93c",
+    "runtime_webp_sha256": "45ad4dc8790395e641ebf988729b73c915985359d2443e73bb307034082d092e",
+    "alpha_bbox": [
+      383,
+      306,
+      5761,
+      5224
+    ],
+    "source_model": "2-alt.blend"
+  }
+}

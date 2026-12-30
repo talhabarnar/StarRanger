@@ -153,3 +153,15 @@ try{
  assert.equal(requests.filter(x=>x.includes("maps6k/")).length,2);
 }finally{global.Image=originalImage}
 console.log("PASS: four native 6K dimensions and lazy loading, exact 2x downsample dimensions and content hashes, 3K/6K switch and independent orbital tiers.");
+
+const studioFleet=require("./fleet-studio.js"),fleetManifest=require("./fleet-manifest.json");
+assert.equal(studioFleet.ids.length,10);
+for(let k=0;k<3;k++){assert.equal(studioFleet.select(k,false,1,"mixed"),k+"-modern");assert.equal(studioFleet.select(k,false,0,"mixed"),String(k));assert.equal(studioFleet.select(k,false,1,"classic"),k+"-alt");assert.equal(studioFleet.select(k,false,0,"modern"),k+"-modern")}
+assert.equal(studioFleet.select(0,true,1,"modern"),"player");
+assert.equal(Object.keys(fleetManifest).length,10);
+function readFleetSize(data){assert.equal(data.subarray(8,12).toString(),"WEBP");assert.equal(data.subarray(12,16).toString(),"VP8X");return [data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1]}
+for(const id of studioFleet.ids){const r=fleetManifest[id],master=fs.readFileSync("fleet6k/"+id+".webp"),sprite=fs.readFileSync("fleet768/"+id+".webp");assert.deepEqual(readFleetSize(master),[6144,6144]);assert.deepEqual(readFleetSize(sprite),[768,768]);assert.equal(crypto.createHash("sha256").update(master).digest("hex"),r.native_webp_sha256);assert.equal(crypto.createHash("sha256").update(sprite).digest("hex"),r.runtime_webp_sha256)}
+const beforeFleetImage=global.Image,fleetRequests=[];
+global.Image=class{set src(v){fleetRequests.push(v);this.naturalWidth=this.naturalHeight=768;this.onload?.()}};
+try{const f=studioFleet.create();assert.equal(fleetRequests.length,0);assert.equal(f.get("0-modern").naturalWidth,768);assert.equal(f.get("0-modern").naturalHeight,768);assert.equal(fleetRequests.length,1);assert.ok(fleetRequests[0].includes("fleet768/0-modern"));assert.equal(f.get("missing"),null)}finally{global.Image=beforeFleetImage}
+console.log("PASS: ten native 6144px Blender masters, ten downsampled 768px sprites, all file hashes, classic/mixed/modern routing, lazy sprite loading.");

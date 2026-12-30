@@ -2,11 +2,11 @@
 
 **Save your galaxy. Bring peace again.**
 
-## [PLAY NOW - V0.38.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=38)
+## [PLAY NOW - V0.39.0 Web Playable](https://talhabarnar.github.io/StarRanger/?v=39)
 
 Play instantly in your browser, no download or installation required.
 
-[Download V0.38.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.38.0.zip)
+[Download V0.39.0 offline game (ZIP)](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.39.0.zip)
 
 An original space arcade game inspired by the classic formation-and-dive shooter genre. Original Canvas-rendered ships, procedural environments and locally generated cinematic landscape textures. No copied game assets, ROMs or runtime dependencies. CC0 material credit appears below. Original procedural Web Audio effects are generated at play time.
 
@@ -16,9 +16,9 @@ In a fictional galaxy, industrialist **El-On Tasks** discovers a navigation chip
 
 ## Play
 
-**[Play StarRanger online (V0.38.0)](https://talhabarnar.github.io/StarRanger/?v=38)** - launch the game directly in your browser.
+**[Play StarRanger online (V0.39.0)](https://talhabarnar.github.io/StarRanger/?v=39)** - launch the game directly in your browser.
 
-For offline play, download the V0.38.0 ZIP linked above, extract it and open index.html. No build or installation required.
+For offline play, download the V0.39.0 ZIP linked above, extract it and open index.html. No build or installation required.
 
 - Arrow keys or WASD: move (Classic uses left/right)
 - Space: shoot (hold to fire)
@@ -28,14 +28,18 @@ For offline play, download the V0.38.0 ZIP linked above, extract it and open ind
 - Expedition: four-direction flight and continuous sectors. Classic mode remains selectable.
 
 
-[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=38) - practice all four bosses.
+[Guardian boss hangar](https://talhabarnar.github.io/StarRanger/boss-lab.html?v=39) - practice all four bosses.
 
-[Platform detail comparison](https://talhabarnar.github.io/StarRanger/detail-lab.html?v=38) - compare 3K downsample and native 6K render detail.
+[Platform detail comparison](https://talhabarnar.github.io/StarRanger/detail-lab.html?v=39) - compare 3K downsample and native 6K render detail.
 
 
-[Play with 6K textures + Ultra quality](https://talhabarnar.github.io/StarRanger/?v=38&textures=6k&quality=ultra) — optional high-detail mode; default AUTO remains adaptive.
+[Play with 6K textures + Ultra quality](https://talhabarnar.github.io/StarRanger/?v=39&textures=6k&quality=ultra) — optional high-detail mode; default AUTO remains adaptive.
 
-**Version archives (offline ZIP):** [V0.33.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.33.0.zip) · [V0.34.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.34.0.zip) · [V0.35.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.35.0.zip) · [V0.36.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.36.0.zip) · [V0.37.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.37.0.zip) · [V0.38.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.38.0.zip)
+[6K Fleet Studio](https://talhabarnar.github.io/StarRanger/fleet-studio.html?v=39) - inspect and download all ten native 6144 x 6144 spacecraft renders.
+
+[Play with the modern fleet](https://talhabarnar.github.io/StarRanger/?v=39&fleet=modern) - Spectre, Monolith and Eclipse.
+
+**Version archives (offline ZIP):** [V0.33.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.33.0.zip) · [V0.34.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.34.0.zip) · [V0.35.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.35.0.zip) · [V0.36.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.36.0.zip) · [V0.37.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.37.0.zip) · [V0.38.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.38.0.zip) | [V0.39.0](https://github.com/talhabarnar/StarRanger/archive/refs/tags/v0.39.0.zip)
 
 ## Development
 
@@ -199,3 +203,7 @@ Reproduce the scripted CPU-side benchmark with node benchmark-render.js from the
 - Four native portrait 6K platform masters, 5280×6000 corridors and 5280×6012 orbital platforms. The 3K textures are Lanczos downsampled from the same native renders. 6K assets load lazily only when selected; AUTO uses 3K in Auto/Fast and 6K in High/Ultra. Choose TEXTURES to override independently.
 - ULTRA renders the game at 2880×3280 backing resolution; High 2160×2460, Auto 1080×1230–1440×1640, Fast 720×820. Existing gameplay, eight worlds, four guardian bosses and effects unchanged.
 - Interactive same-crop 3K versus native 6K texture comparison, adjustable magnification.
+
+
+### v0.39.0 - 6K Fleet Studio
+Ten original Blender 6144 x 6144 transparent master renders: seven legacy hulls plus Spectre, Monolith and Eclipse. Runtime sprites are 768px Lanczos downsampling of each master. MIXED, MODERN and CLASSIC fleet options retain the existing gameplay rules. The 6K hangar loads only the selected master; upgrades retain the original dynamic mesh renderer. No external assets.
